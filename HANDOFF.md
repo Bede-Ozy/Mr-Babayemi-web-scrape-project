@@ -25,6 +25,8 @@ implementation has started.
 ## Current architecture / files
 
 - `AGENTS.md`: continuation rules for agents.
+- `.gitignore`: local environments, secret files, runtime artifacts and raw
+  data exclusions.
 - `PROJECT_BRIEF.md`: scope, product requirements and phases.
 - `PROJECT_STATUS.md`: progress and blockers.
 - `README.md`: project overview and current state.

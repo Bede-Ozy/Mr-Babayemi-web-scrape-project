@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Node
+node_modules/
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+
+# Local data and runtime artifacts
+data/raw/*
+!data/raw/.gitkeep
+database/*.sqlite
+database/*.sqlite3
+logs/
+
+# Operating system and editor files
+.DS_Store
+Thumbs.db
+.vscode/
