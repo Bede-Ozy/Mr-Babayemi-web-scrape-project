@@ -1,0 +1,33 @@
+{
+  "scope": "Only the following 20 countries are in scope.",
+  "regions": {
+    "Asia": [
+      "China",
+      "Hong Kong",
+      "Taiwan",
+      "Kazakhstan",
+      "Indonesia",
+      "Malaysia",
+      "Philippines",
+      "Singapore",
+      "Thailand",
+      "Vietnam",
+      "South Korea",
+      "Japan"
+    ],
+    "Middle East": [
+      "Turkey",
+      "UAE"
+    ],
+    "Africa": [
+      "South Africa",
+      "Egypt",
+      "Nigeria",
+      "Morocco"
+    ],
+    "Oceania": [
+      "Australia",
+      "New Zealand"
+    ]
+  }
+}
