@@ -1,51 +1,129 @@
 # Project Status
 
 **Last updated:** 2026-12-09
-**Current phase:** Phase 1 — reconnaissance (in progress; not complete)
+**Current phase:** Phase 2 — extraction (in progress; partial)
 
-## Completed
+The user authorized extraction from the existing reconnaissance findings.
+Phase 1 remains incomplete and its unresolved evidence gaps are not treated as
+zero-dealer findings.
 
-- Initialised a Git repository on branch `main`; no remote is configured.
-- Recorded the fixed 20-country scope and project requirements.
-- Reviewed the four supplied official company entry points.
-- Confirmed Bosch's global dispatcher presents regional choices and advertises
-  a dealer search on local sites.
-- Confirmed Hilti Group's official location selector links localized sites for
-  all 20 target countries.
-- Reviewed representative Hilti local pages (Australia, Singapore, Turkey,
-  UAE and South Africa); home-page content alone did not establish an
-  independent dealer directory.
-- Confirmed Makita's global Products/Support page asks users to select a
-  country/region and says local sales subsidiaries can help.
-- Observed a Cloudflare security verification/HTTP 403 on Milwaukee Tool Asia.
-- Created the Phase 1 reports and an 80-row country/company availability matrix.
+## Extraction run 1
 
-## Not completed
+- **586 clean records:** 580 site-listed dealer records and six Makita
+  company-network locations, kept as separate business types.
+- Site-listed dealer records by company: Bosch Professional 215; Hilti 0;
+  Makita 365; Milwaukee Tool 0. Makita's owned Singapore distributor and five
+  Japan company-network locations bring its total to 371.
+- Records by country: Australia 131; Hong Kong 24; Singapore 106; South Korea
+  320; Japan five company-network locations; all other countries zero
+  extracted records (not zero dealers).
+- Five company-country pairs yielded dealer records: Bosch Australia
+  (partial Sydney sample), Bosch Singapore, Bosch Hong Kong, Makita Singapore
+  and Makita South Korea. Four source listings were extracted; Australia is
+  only a 50 km Sydney locator sample. Makita Japan contributed company
+  locations only.
+- The 320 South Korea entries cover all 27 public directory pages and match
+  the directory's declared total. This does not establish completeness beyond
+  the directory itself.
+- Two Macau entries in the Hong Kong table are retained in raw observations
+  and excluded from Hong Kong clean records.
+- SQLite retains 588 raw observations separately from the clean records,
+  including the two out-of-scope Macau listings.
+- The Makita Singapore subsidiary is separately recorded with its official
+  address, phone and email; it is not counted as an independent dealer.
+- All 80 company-country pairs have coverage rows: 51 not extracted, 23 with
+  prior access limitations, one company-locations-only pair, four source
+  listings and one partial locator sample.
+- Validation found no duplicate clean records, missing dealer names/addresses,
+  missing source URLs, out-of-scope clean records or invalid coordinate
+  pairs. Source omissions remain NULL: 16 phone values, 581 email values and
+  413 coordinate pairs are missing; 173 records have both coordinates.
+- Outputs: `database/dealer_intelligence.sqlite`, five CSV/XLSX exports,
+  `reports/extraction_report.md` and `logs/extraction.log`. The run status is
+  `completed_with_gaps`; the dataset is not a complete country-wide inventory.
 
-- Country-specific directory pages have not yet been exhaustively located and
-  inspected for Bosch, Makita or Milwaukee.
-- Hilti's localized pages and any store/service locator behavior have not been
-  inspected for every target country.
-- Dealer profile fields, filters, pagination, dynamic loading, embedded maps,
-  XHR/fetch behavior and public endpoints have not been verified.
-- No endpoint has been confirmed as a public usable dealer-data API.
-- No full-scale extraction, data processing, database, backend or frontend has
-  been started.
+## Phase 1 reconnaissance carried forward
 
-## Known issues and blockers
+- Re-inspected the existing project state and continued from prior research.
+- Confirmed the Bosch Professional global country selector links official
+  entry pages for all 20 target markets. The URLs are recorded in the matrix.
+- Tested the official Bosch Nigeria Dealer Search. Dealer and Service Center
+  tabs, search field and map are visible, but a runtime error prevented usable
+  dealer results; profiles, filters and pagination remain unverified.
+- Tested Bosch's official Australia locator: a Sydney search showed 131 dealer
+  results, a map, result cards and a 5/25/50/100 km radius filter. The public
+  request and its JSON response shape are documented in the API report.
+- Verified a Bosch Singapore dealer table with company, address, phone and fax
+  columns. Its separate service locator link was not tested.
+- Verified a Bosch Hong Kong Traditional Chinese dealer table with dealer
+  names, addresses, phone numbers and fax numbers. Its separate map locator
+  raised `TypeError` (`null.toString()`) before usable results.
+- Opened Bosch Japan's Japanese dealer locator; map/search UI loaded, but the
+  Tokyo query did not resolve to a location and no dealer record was verified.
+- Followed the official Indonesia and South Africa site links to their dealer
+  locator pages. Both show a map and separate Dealer/Service Center tabs, but
+  both raise `TypeError` (`null.toString()`) before usable results.
+- Reviewed or attempted Hilti local homepage/navigation research for all 20
+  selector-linked markets. No independent dealer records were verified.
+- Followed the official Makita selector for the 20 markets and distinguished
+  verified company/distribution and service-location observations from
+  unverified independent dealer information.
+- Documented Milwaukee's partial regional homepage access and inaccessible
+  service-centre destination without bypassing controls.
+- Updated all Phase 1 reports and the 80-row matrix with official URLs,
+  evidence and a separate research-status/limitation field.
 
-- Milwaukee Tool Asia returned a bot-verification screen and HTTP 403 to the
-  available public fetch/browser views. Do not attempt to bypass it.
-- Bosch Professional and Makita primary websites loaded through text retrieval,
-  but the integrated browser could not load their homepages. Interactive
-  locator behavior therefore remains untested.
-- Current evidence is insufficient to classify country coverage as zero or to
-  assert a full dealer directory for any unverified country/company pair.
+## Verified distinctions
 
-## Next milestone
+- Makita Singapore Pte Ltd is explicitly a wholly owned subsidiary and
+  wholesaler/distributor, not an independent dealer.
+- The official Makita Japan page lists 21 branches and 129 sales offices;
+  these are company-network locations, not verified dealer records.
+- Makita Korea separates `직영서비스센터` (direct-operated service centres)
+  from `공식서비스센터` (official service centres); ownership of the latter is
+  not established.
+- Bosch Nigeria's footer lists a Bosch Service Centre at MDS Logistics Ltd in
+  Ikeja, but the operator's ownership relationship to Bosch is unverified.
+- Bosch Australia's page-triggered public dealer-data request was verified;
+  pagination, nested response schema and country-wide completeness remain
+  unverified.
 
-Finish Phase 1 by inspecting the official country/regional pages and public
-locator behavior for every in-scope company-country pair, then update the
-matrix and the five reports with dated, source-linked findings. Keep entries
-`Inconclusive` unless primary evidence supports a stronger status. Only then
-review and approve an extraction design.
+## Still unresolved
+
+- Bosch's local locator behavior in 14 remaining markets, plus a successful
+  Japanese location query, full profile behavior and pagination.
+- Independent dealer/distributor directory coverage for Hilti and the other
+  unextracted Makita markets.
+- Ownership/business-type classification for Makita's named Kazakhstan and
+  Indonesia entities and Korean official-service-centre entries.
+- Milwaukee country-specific official sources and dealer/service records.
+- Country-wide totals for sources without authoritative expected counts.
+
+## Known limitations
+
+- Bosch Hong Kong, Indonesia, South Africa and Nigeria locators raised
+  `TypeError` (`null.toString()`) before usable results; searching Lagos
+  yielded no dealer results. Australia's public locator request was verified;
+  Google Maps traffic is not Bosch dealer-data traffic.
+- Several Makita pages were blocked with HTTP 403 or failed at transport
+  level. Exact destinations and outcomes are recorded in the matrix and
+  limitations report.
+- Milwaukee's service-centre page returned 403 and browser navigation timed
+  out. No restriction was bypassed.
+- No country is marked as having zero dealers solely because a directory was
+  not found.
+
+## Next recommended work
+
+Continue extraction from already identified or ordinarily accessible official
+public sources. Do not restart Phase 1 or retry known broken/blocked pages.
+
+1. Process additional accessible source listings only when the official
+   source and record type are established; update the 80-row coverage and
+   keep all unverified pairs explicit.
+2. Preserve source-specific scope and never describe the current dataset as a
+   complete country-wide dealer inventory.
+3. Re-run the targeted tests, database integrity check and exports after each
+   source addition.
+4. Do not build the API, frontend or dashboards until extraction coverage is
+   mature and the user directs that phase.

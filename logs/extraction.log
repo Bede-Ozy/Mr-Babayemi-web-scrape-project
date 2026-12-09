@@ -1,0 +1,22 @@
+2026-12-09 18:57:40,974Z INFO Starting extraction run 1
+2026-12-09 18:57:51,734Z INFO Bosch Australia: 131 Sydney-area records
+2026-12-09 18:58:02,720Z INFO Bosch Singapore: 60 table rows, 60 clean records
+2026-12-09 18:58:13,909Z ERROR Bosch Professional / Hong Kong: URLError: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-09 18:58:25,775Z INFO Makita Singapore: 45 dealer cards
+2026-12-09 18:58:32,018Z INFO Makita Japan: 5 company locations
+2026-12-09 19:00:04,930Z INFO Makita South Korea: 320 unique directory records over 27 pages
+2026-12-09 19:00:08,583Z INFO Run 1 finished: 561 clean records; 80 pairs; 0 quality issues; status=completed_with_gaps
+2026-12-09 19:02:05,642Z INFO Starting extraction run 1
+2026-12-09 19:02:17,179Z INFO Bosch Hong Kong: 26 table rows, 24 clean records
+2026-12-09 19:02:19,772Z INFO Run 1 finished: 585 clean records; 80 pairs; 0 quality issues; status=completed_with_gaps
+2026-12-09 19:10:29,204Z INFO Refreshed exports for run 1 without network requests
+2026-12-09 19:24:07,408Z INFO Refreshed exports for run 1 without network requests
+2026-12-09 19:26:08,022Z INFO Refreshed exports for run 1 without network requests
+2026-12-09 19:31:11,717Z INFO Starting extraction run 1
+2026-12-09 19:31:19,774Z ERROR Makita / Singapore: ValueError: Makita Singapore's official distribution contact fields were incomplete
+2026-12-09 19:31:20,590Z INFO Run 1 finished: 585 clean records; 80 pairs; 0 quality issues; status=completed_with_gaps
+2026-12-09 19:32:03,031Z INFO Starting extraction run 1
+2026-12-09 19:32:11,093Z INFO Makita Singapore: added separately classified distributor location
+2026-12-09 19:32:11,853Z INFO Run 1 finished: 586 clean records; 80 pairs; 0 quality issues; status=completed_with_gaps
+2026-12-09 19:36:16,327Z INFO Refreshed exports for run 1 without network requests
+2026-12-09 19:55:51,456Z INFO Refreshed exports for run 1 without network requests

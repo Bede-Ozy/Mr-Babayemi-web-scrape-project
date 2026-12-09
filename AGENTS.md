@@ -27,13 +27,16 @@ Read `PROJECT_BRIEF.md` and `PROJECT_STATUS.md` before continuing.
 - Distinguish independent dealers, distributors, company stores, offices,
   service centres and service partners. Do not combine them without evidence.
 - Mark coverage as unverified when no authoritative total is available.
-- Do not perform full-scale extraction until Phase 1 is completed and reviewed.
+- Begin extraction only when authorized by the user. If the user explicitly
+  directs extraction while Phase 1 remains incomplete, proceed from recorded
+  evidence, preserve unresolved gaps, and do not infer zero dealers.
 
 ## Product scope
 
 The final login-free website will provide an overview dashboard, a D3/Scrollama
 competitive storytelling experience, a searchable/downloadable data centre,
-and methodology/quality documentation. Do not build these in Phase 1.
+and methodology/quality documentation. Do not build the frontend until the
+user directs that phase.
 
 ## Working conventions
 
@@ -48,6 +51,7 @@ and methodology/quality documentation. Do not build these in Phase 1.
 ## How to continue
 
 1. Read `HANDOFF.md` and the current reports.
-2. Verify and extend Phase 1 research without promoting assumptions to facts.
-3. Update all affected report and status documents.
-4. Only after Phase 1 is complete, proceed to extraction-engine design.
+2. Follow the current user-authorized phase in `PROJECT_STATUS.md`; do not
+   restart research already completed.
+3. Keep all source limitations, raw observations and status documents current.
+4. Do not advance to API/frontend work without user direction.

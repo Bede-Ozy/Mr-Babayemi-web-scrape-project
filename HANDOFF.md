@@ -1,90 +1,123 @@
 # Handoff
 
-## Last successfully completed milestone
+## Exact milestone status
 
-Repository initialized and Phase 1 reconnaissance documentation scaffolded on
-2026-12-09. Phase 1 remains **in progress**. No bulk collection or application
-implementation has started.
+Phase 1 remains **incomplete**, but the user explicitly authorized extraction
+from the existing findings. Extraction run 1 is **completed with gaps**:
+586 clean records (580 site-listed dealers and six Makita company locations)
+across five dealer-source country pairs, plus one company-locations-only pair.
+The 80-row matrix and coverage export do not treat unextracted pairs as zero
+dealers. No API backend or frontend has been built.
 
-## Completed
+## Research completed in this continuation
 
-- Created an empty Git repository on `main`; no remote was added.
-- Added permanent project instructions, scope, current status, reports and a
-  target-country config.
-- Examined the supplied official start pages for Bosch Professional, Hilti
-  Group, Makita Global and Milwaukee Tool Asia.
-- Hilti Group's location chooser explicitly linked all 20 target markets.
-- Bosch's public dispatcher presents region choices and its official indexed
-  pages refer to a dealer search; country-specific target-market directory
-  paths/behavior were not established in this pass.
-- Makita Global's product/support page says to select a country/region and
-  refers users to local sales subsidiaries.
-- Milwaukee Tool Asia presented a Cloudflare verification screen/403. No
-  attempt was made to evade that restriction.
+- **Bosch Professional:** The official global selector at
+  <https://www.bosch-professional.com/> links entry pages for all 20 target
+  markets; each URL is in the matrix. The Australia locator returned 131
+  results for Sydney, displayed a Google map and radius filters, and exposed
+  dealer name, address, phone, distance and route links. Its observed
+  Bosch-hosted `POST /au/en/dealers/dealers` response is documented in
+  `reports/api_discovery.md`; no pagination was observed.
+  Singapore's official dealer table exposes company, address, phone and fax
+  columns; its separate service locator link was not tested.
+  Hong Kong's Traditional Chinese dealer table lists names, addresses, phone
+  numbers and fax numbers. Its separately linked map locator redirects to the
+  local `/dealers/` page but raises `TypeError` (`null.toString()`) before
+  usable results.
+  Japan's Japanese locator loaded with a map and search field, but the Tokyo
+  query did not resolve to a location, so no dealer record was verified.
+  Indonesia and South Africa expose official map locators with separate
+  Dealer/Service Center tabs, but both raise `TypeError` (`null.toString()`)
+  before usable results.
+  Nigeria's Dealer Search shows Dealer and Service Center tabs, a location
+  search and Google map, but raised `TypeError` (`null.toString()`); a Lagos
+  search returned no dealer results. Its footer lists a service centre at MDS
+  Logistics Ltd in Ikeja, but ownership is unknown. The other 14 country
+  locators remain untested; Singapore's separate service locator, Australia
+  pagination/richer profile behavior and a successful Japanese query are
+  unresolved.
+- **Hilti:** The official global selector links all 20 localized country
+  sites. Homepage/navigation research was completed or attempted; no
+  independent dealer record was verified. This is not evidence that no
+  directory exists or that locations are company-owned.
+- **Makita:** Official selector routes were recorded for all target markets.
+  Makita Singapore Pte Ltd is a verified wholly owned distribution
+  subsidiary. The Japan site lists 21 branches and 129 sales offices. The
+  Korean service page explicitly distinguishes `직영서비스센터` (direct-operated
+  service centres) from `공식서비스센터` (official service centres).
+  Extraction subsequently verified an official Singapore dealer finder
+  (45 visible listings), recorded Makita Singapore's owned distributor as a
+  separate company-location record, and extracted a South Korea dealer
+  directory (320 listings over 27 pages). Kazakhstan and Indonesia routes
+  name local entities and give contact details, but their ownership and
+  business type are unverified.
+- **Milwaukee Tool:** The Asia homepage was partly visible in ordinary public
+  browsing and refers generally to authorized distributors. Its service-centre
+  page returned 403 and browser navigation timed out. No access restriction
+  was bypassed; country coverage remains unverified.
 
-## Current architecture / files
+## Current files
 
-- `AGENTS.md`: continuation rules for agents.
-- `.gitignore`: local environments, secret files, runtime artifacts and raw
-  data exclusions.
-- `PROJECT_BRIEF.md`: scope, product requirements and phases.
-- `PROJECT_STATUS.md`: progress and blockers.
-- `README.md`: project overview and current state.
-- `config/target_countries.json`: canonical 20 countries and regions.
-- `reports/reconnaissance_report.md`: findings summary.
-- `reports/country_availability_matrix.csv`: 80 country/company rows; unknowns
-  are explicitly marked.
-- `reports/api_discovery.md`: public endpoint investigation status.
-- `reports/extraction_strategy.md`: tentative methods, contingent on verification.
-- `reports/reconnaissance_limitations.md`: evidence gaps and access boundaries.
-- No Python dependencies, database, dataset, API or frontend exists yet.
+- `PROJECT_STATUS.md` — current phase and next work.
+- `reports/reconnaissance_report.md` — cross-company findings and evidence.
+- `reports/country_availability_matrix.csv` — 80 unique company-country pairs,
+  official URLs, evidence and research-status/limitation fields.
+- `reports/api_discovery.md` — one public Bosch Australia locator request
+  and the UI-observed Makita South Korea public JSON listing request.
+- `reports/extraction_strategy.md` — extraction methods and operating rules.
+- `reports/reconnaissance_limitations.md` — access and evidence gaps.
+- `config/target_countries.json` — canonical country scope.
+- `README.md`, `CHANGELOG.md` — project overview and milestone history.
+- `scripts/extract_dealers.py`, `requirements.txt` — repeatable source adapters,
+  validation and export pipeline.
+- `database/dealer_intelligence.sqlite` — normalized records, raw observations,
+  requests, 80-row coverage and quality results.
+- `exports/` — cleaned CSVs, coverage/limitations CSVs and consolidated XLSX.
+- `reports/extraction_report.md`, `logs/extraction.log` — measured quality,
+  coverage and execution history.
 
-## Research evidence and limitations
+## Exact extraction coverage and remaining work
 
-The date of the initial review is 2026-12-09. The matrix is not a dealer
-inventory and does not assert zero dealers. Hilti country sites were verified
-from the official global location selector; only a representative subset of
-local pages was read. The Bosch and Makita global pages establish a market
-selection pathway, not individual dealer listings. Milwaukee Asia is
-inaccessible in the current public browser/fetch context. No network request
-capture was completed, so API discovery is pending, not negative.
+The extracted dealer counts are Bosch Professional 215 (Australia 131,
+Singapore 60, Hong Kong 24) and Makita 365 (Singapore 45, South Korea 320).
+Makita also has one separately classified Singapore company-owned distributor
+and five Japan company-network locations, bringing its total to 371. Hilti
+and Milwaukee have no extracted records in this run. The report lists 51
+pairs not extracted, 23 with prior access limitations and one
+company-locations-only pair. Bosch Australia is a local-radius sample; only
+Makita South Korea's directory total was authoritatively reconciled to
+pagination.
 
-Some integrated browser navigation to Bosch, Hilti and Makita returned load
-errors. Text retrieval succeeded for primary pages. Do not equate browser-tool
-load failures with site unavailability.
+Continue from this saved state:
 
-## Installation and run commands
+1. Process additional already identified or ordinarily accessible official
+   listings without restarting reconnaissance or retrying known blocked pages.
+2. Keep unsupported, inaccessible and untested sources distinguished; never
+   infer zero dealers.
+3. After source additions, rerun `python scripts\extract_dealers.py`, then
+   `python -m unittest discover -s tests -v` and `PRAGMA integrity_check`.
+4. Do not begin API, dashboard or frontend work until the extraction phase is
+   ready and the user directs that next phase.
 
-There are no application dependencies or run commands yet. For future phases,
-follow the stack in `PROJECT_BRIEF.md`; add dependency manifests only when
-implementation begins.
+For a failed source within an existing run, use the supported targeted retry
+form, for example:
 
-## Tests and verification
+```powershell
+python scripts\extract_dealers.py --resume-run 1 --only "Bosch Professional|Hong Kong"
+```
 
-- Verified Git initialization and repository location.
-- Reports and the 80-row matrix are documentation/data artifacts; no tests
-  exist yet.
-- No application build or test suite is available.
+To refresh CSV/XLSX and reports from the stored run after documentation
+metadata changes, without network requests:
 
-## Exact next steps
+```powershell
+python scripts\extract_dealers.py --resume-run 1 --refresh-exports
+```
 
-1. Inspect official Bosch Professional regional and country pages for each of
-   the 20 target countries; locate retailer searches, filters, profiles and
-   any publicly visible request behavior without bypassing restrictions.
-2. Resolve Makita country selectors/official subsidiaries and check each
-   in-scope local market for dealer/distributor listings.
-3. Inspect Milwaukee's official public regional/country pages only if
-   accessible without bypassing its bot checks. If still blocked, preserve
-   `Access restricted` and request an approved source/access path from the
-   client before relying on alternatives.
-4. For Hilti, determine whether any locator lists independent dealers or only
-   Hilti-owned sales/service locations; inspect remaining country sites as
-   time permits.
-5. Update all Phase 1 reports and correct the matrix from verified evidence.
-   Record exact endpoint details only after public access and behavior are
-   directly verified.
-6. Mark Phase 1 complete only after all companies and markets are accounted for
-   with evidence or a documented limitation. Then proceed to extraction design.
+## Environment and validation
 
-Do not start bulk extraction or application/database/frontend implementation
-before the above stop condition is satisfied.
+Dependencies are limited to BeautifulSoup for HTML parsing and openpyxl for
+the requested workbook. Run `python -m pip install -r requirements.txt` if
+they are not present. The five focused tests cover matrix scope, stable
+identifiers, map-coordinate parsing, Macau exclusion and the separation of an
+owned distributor from dealer counts. There is no application build or
+frontend yet.

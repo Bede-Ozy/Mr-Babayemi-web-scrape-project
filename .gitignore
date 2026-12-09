@@ -19,6 +19,10 @@ data/raw/*
 database/*.sqlite
 database/*.sqlite3
 logs/
+!database/dealer_intelligence.sqlite
+!logs/
+logs/*
+!logs/extraction.log
 
 # Operating system and editor files
 .DS_Store

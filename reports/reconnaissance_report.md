@@ -1,107 +1,171 @@
 # Phase 1 Reconnaissance Report
 
 **Review date:** 2026-12-09
-**Status:** Initial findings only; Phase 1 is not complete.
+**Status:** Phase 1 remains incomplete. The user subsequently authorized
+extraction from these findings; extraction results are recorded separately in
+`extraction_report.md`.
 
 ## Scope and evidence standard
 
-The review is limited to the four official company starting points and the 20
-target markets. A country website, a company store, a service centre and an
-independent dealer are different evidence types. A local website or office
-does not prove a public dealer directory exists. A page that could not be
-accessed does not prove that the company has no local presence.
+This review covers Bosch Professional, Hilti, Makita and Milwaukee Tool in the
+20 countries listed in `config/target_countries.json`. The companion
+`country_availability_matrix.csv` contains exactly one row per company-country
+pair and records the official source URL, observed evidence and research
+limitations.
 
-The companion `country_availability_matrix.csv` has one record for each
-country/company combination. Statuses report what was verified in this
-reconnaissance pass, not total commercial coverage.
+An official country website or selector route does not establish a public
+dealer directory. A company subsidiary, branch, sales office, store, service
+centre, authorized service centre and independent dealer are separate
+categories. No country is marked as having zero dealers solely because a
+directory or result was not verified.
 
-## Websites investigated
+## Findings by company
 
-| Company | Official entry point | Verified observation |
+| Company | Verified evidence | Unresolved |
 |---|---|---|
-| Bosch Professional | <https://www.bosch-professional.com/> | Global dispatcher explains the professional power-tools business and offers regional location choices. Search-indexed official pages refer to a Bosch Professional Dealer Search, but no target-country locator page or behavior was verified in this pass. |
-| Hilti | <https://www.hilti.group/en> | Official global location selector lists country-specific destinations. All 20 target markets were found in that selector. Representative local home pages were retrieved for Australia, Singapore, Turkey, UAE and South Africa; those home-page snapshots did not establish an independent dealer listing. |
-| Makita | <https://www.makita.biz/product/> | Official Products/Support page instructs visitors to select a Country/Region for local products/services and says sales subsidiaries can help. The accessible page did not expose a verified 20-country dealer list or dealer profile data. |
-| Milwaukee Tool | <https://www.milwaukeetool.asia/> | Public retrieval returned HTTP 403; integrated browser showed Cloudflare “Performing security verification.” No attempt was made to bypass this restriction. |
+| Bosch Professional | The official global selector links entry pages for all 20 markets. Australia returned 131 Sydney results with a Google map and radius filters; Singapore and Hong Kong expose dealer tables; Japan, Indonesia, South Africa, Hong Kong and Nigeria have local map/search pages. | Hong Kong, Indonesia, South Africa and Nigeria locators raise `TypeError` (`null.toString()`) before usable results. Japan's Tokyo query returned no match. Fourteen local locator workflows remain untested. Australia pagination and richer profiles are unresolved. |
+| Hilti | The official global selector links all 20 localized country sites. Country homepage/navigation reviews were completed or attempted; Singapore navigation/footer inspection found company/contact links but no dealer/store locator link. | No independent dealer records were verified. Homepage-level research cannot establish that no directory exists, nor classify physical locations as company-owned. |
+| Makita | The official selector maps all 20 markets to country or regional sites. Makita Singapore Pte Ltd is identified as a wholly owned subsidiary and wholesaler/distributor. The Japan page lists 21 branches and 129 sales offices. Korea separates `직영서비스센터` (direct-operated service centres) from `공식서비스센터` (official service centres). Kazakhstan and Indonesia pages name local entities and provide contacts. | No independent dealer directory was verified during the reconnaissance review. Subsequent extraction verified the official Singapore dealer finder and South Korea dealer directory; remaining country coverage and ownership/business roles noted in the matrix remain unresolved. |
+| Milwaukee Tool | The Asia homepage was visible through ordinary public browsing and mentions authorized distributors generally; it links a service-centre finder. | The service-centre page returned 403 through public retrieval and browser navigation timed out. No bypass was attempted. Country-specific coverage for all target markets remains unverified. |
 
-## Country coverage
+## Country entry points and coverage
 
-### Confirmed
+- **Bosch Professional:** The global selector at <https://www.bosch-professional.com/>
+  lists official country entry pages for the full 20-country scope. The URLs
+  are recorded individually in the matrix. Australia, Japan, Hong Kong,
+  Indonesia, South Africa and Nigeria were followed to public locator pages;
+  Singapore's dealer table was also opened. Australia returned results;
+  Singapore and Hong Kong expose static dealer records; Japan's test query
+  did not resolve; Hong Kong, Indonesia, South Africa and Nigeria locators
+  had runtime errors. The other 14 local locator workflows remain untested.
+- **Hilti:** The official global selector links a localized site for each of
+  the 20 markets. The inspected or attempted homepage/navigation views did not
+  verify independent dealer records. Local stores, service centres and
+  sales-office ownership remain unclassified unless directly stated in the
+  matrix.
+- **Makita:** The official country/region selector routes all 20 markets.
+  Some countries share regional destinations: Egypt routes to the UAE site;
+  Nigeria and Morocco route to Makita Belgium. These mappings do not prove
+  country-specific dealer coverage. See the matrix for the destination and
+  access outcome for each market.
+- **Milwaukee Tool:** Only the Asia regional source was inspected. Its general
+  authorized-distributor statement and service-centre link are not evidence
+  of coverage in any particular target country.
 
-- Hilti's global location chooser lists each of the 20 target countries and
-  links to a localized domain. This confirms localized web destinations only;
-  it does not confirm a dealer/distributor directory or a record count.
-- Bosch's global selector is region-based and the brand's official indexed
-  material refers to a local Dealer Search. Country-level coverage for the
-  target set remains unresolved.
-- Makita's global selector provides a country/region path, but the available
-  extraction did not establish per-country dealer pages.
+## Classified observations
 
-### Unverified
+### Dealer/distributor records
 
-- For Bosch, Makita and Milwaukee, country-level dealer/distributor availability
-  remains inconclusive in this pass.
-- For Hilti, local web presence is verified, but a directory of independent
-  dealers is not. Any Hilti-owned stores, sales offices or service sites would
-  need separate classification.
-- No company-country pair is classified as having zero dealers. The lack of a
-  verified public directory is not evidence of zero records.
+- Bosch Australia's official Dealer tab displayed 131 records for a Sydney
+  search. Result cards exposed business name, address, phone, distance and a
+  route link. The locator's labels verify Bosch-listed dealer/partner records;
+  independent ownership and country-wide completeness were not established.
+- Bosch Singapore's official dealer page displayed a table with Company Name,
+  Address, Phone Number and Fax Number columns. A clicked row did not open a
+  separate profile; no map or pagination was visible on this page.
+- Bosch Hong Kong's official Traditional Chinese dealer page displayed dealer
+  names, addresses, phone numbers and fax numbers. No map, filters, profiles
+  or pagination were visible in the table.
+- No independent dealer records were verified for Hilti or Milwaukee during
+  reconnaissance, nor for the remaining untested Bosch markets. This is not
+  evidence that any of those markets has zero dealers.
+- Subsequent extraction verified 45 site-listed Makita Singapore dealer cards
+  and 320 Makita South Korea directory records. The extraction report
+  distinguishes these from five Makita Japan company-network locations.
 
-## Locator and page behavior inspected
+### Company or service locations
 
-- The root Bosch dispatcher was retrieved in text and raw HTML forms; it
-  exposes regional choices. A retailer/dealer search is referenced by official
-  indexed Bosch content. The local dealer-search UI, maps, profiles and
-  pagination were not successfully opened.
-- Hilti's global country selector was retrieved, and representative local
-  pages were inspected. Those page snapshots primarily contained product,
-  support and service content. No independent reseller locator or public
-  dealer profile schema was confirmed.
-- Makita's global Products/Support text and raw page were inspected. It is a
-  country/region-selection landing page; no directory records, filters or
-  pagination were extracted.
-- Milwaukee Tool Asia was blocked by the site's security verification. No
-  dynamic behavior was inspected.
-- No Playwright response/XHR/fetch capture was completed. No embedded map
-  requests or API responses were verified. No endpoint is promoted as usable.
+- Bosch Nigeria displays a separate Service Center tab. Its footer lists a
+  “Bosch Service Centre” at MDS Logistics Ltd in Ikeja, Lagos; the operator's
+  ownership relationship to Bosch was not established.
+- Makita Singapore Pte Ltd is explicitly described as a wholly owned
+  subsidiary and wholesaler/distributor; it is not an independent dealer.
+- Makita Japan's listed branches and sales offices are company-network
+  locations, not verified independent dealer records.
+- Makita Korea explicitly labels one category `직영서비스센터` (direct-operated
+  service centres) and a separate category `공식서비스센터` (official service
+  centres). The latter's ownership is not established.
 
-## Fields observed
+### Country websites without verified dealer information
 
-No dealer profile fields were verified from a dealer profile. The target schema
-therefore remains a project requirement, not an observed source schema:
+Hilti's localized websites were confirmed through the official selector, but
+the inspected homepage/navigation evidence did not establish independent
+dealer information. During reconnaissance, Makita's reviewed pages established
+some company/contact/service facts but no independent dealer listing; later
+extraction verified directories in Singapore and South Korea. Other country
+conclusions are limited to pages reviewed and are not negative claims about
+the existence of additional directories.
+
+## Locator behavior and network discovery
+
+- **Bosch Nigeria:** The official page visibly exposes Dealer and Service
+  Center tabs, a location field and a Google map. A JavaScript
+  `TypeError` (`null.toString()`) occurred; a Lagos search returned no dealer
+  results. No result profiles, filter behavior or pagination were observed.
+- **Bosch Indonesia and South Africa:** Each official local page links to a
+  map-based Dealer Search with separate Dealer and Service Center tabs. Both
+  pages raise `TypeError` (`null.toString()`) on initialization, before
+  usable dealer results are shown.
+- **Bosch Australia:** The official local page links
+  <https://www.bosch-pt.com.au/au/en/dl/dealerlocator/dealersearch/>. A normal
+  Sydney search returned 131 results and a map. Result cards showed name,
+  address, phone, distance and a route link. The radius filter offered 5, 25,
+  50 and 100 km. Selecting a result displayed a map-focused detail view, not
+  a separate rich profile. No pagination control was observed in the reviewed
+  view.
+- **Bosch Singapore:** The official dealer list at
+  <https://www.bosch-pt.com.sg/sg/en/dealerlist/> contains a static table with
+  Company Name, Address, Phone Number and Fax Number. Its linked Service
+  locator was not tested.
+- **Bosch Hong Kong:** The official Traditional Chinese dealer list at
+  <https://www.bosch-pt.com.hk/hk/zh/dealerlist/> exposes dealer names,
+  addresses, phone numbers and fax numbers. Its separately linked map locator
+  redirected to `/hk/zh/dealers/`, displayed a map and Dealer tab, then raised
+  `TypeError` (`null.toString()`) before usable results.
+- **Bosch Japan:** The official Japanese locator loads a map and search field
+  for postal code, municipality or retailer name. A Tokyo text query returned
+  a no-match message; a postal-code suggestion appeared but was not selected,
+  so dealer results were not verified.
+- **Bosch network traffic:** Ordinary locator use showed Google Maps traffic,
+  including `gen_204` and `GetViewportInfo`. These are map-related requests,
+  not dealer-data endpoints. A page-triggered Bosch Australia XHR/fetch
+  response is documented in `api_discovery.md`.
+- **Hilti:** No public dealer-data endpoint or dealer profile schema was
+  confirmed.
+- **Makita South Korea:** Subsequent normal UI pagination exposed a public
+  dealer-list JSON request; the verified endpoint, fields, page count and
+  extraction scope are documented in `api_discovery.md`.
+- **Milwaukee Tool:** The service-centre destination was inaccessible through
+  ordinary browsing, so its locator behavior was not inspected.
+
+At reconnaissance time, Bosch Australia's visible results exposed business
+name, address, phone, distance and route link; the Singapore table exposed
+company name, address, phone and fax. The later extraction schema and source
+field completeness are documented separately; the project record schema is
 `dealer_name`, `address`, `phone_number`, `country`, `email_address`,
 `latitude`, `longitude`, `company_source`, `source_url`, `extraction_date`,
-`gps_source`, `record_status`.
+`gps_source` and `record_status`.
 
-## Technical approaches and results
+## Access limitations and boundaries
 
-| Approach | Result |
-|---|---|
-| Public text retrieval of official entry points | Worked for Bosch, Hilti Group, Makita Global and several Hilti local home pages. |
-| Raw HTML retrieval | Worked for Bosch dispatcher and Makita Global page; supports discovery of page structure but was not sufficient to establish locator behavior. |
-| Integrated browser navigation | Milwaukee loaded a Cloudflare verification screen. Several other official homepages returned browser load errors even when text retrieval worked. |
-| Search-indexed official content | Bosch dealer-search terminology was visible in indexed results; exact target-country pages were not verified. |
-| Live network/API inspection | Not completed. No endpoint, method, parameters, pagination, counts or response fields were confirmed. |
+- Runtime errors in the Bosch Indonesia, South Africa and Nigeria locators
+  prevented confirmation of records. Fifteen Bosch local locator workflows
+  remain untested. Australia's
+  pagination/richer profile behavior and Japan's usable search results remain
+  unresolved.
+- Several Makita destinations returned HTTP 403 or transport-level failures;
+  exact outcomes are recorded in the matrix. No repeated retries or
+  access-control bypasses were made.
+- Milwaukee's service-centre page returned 403 and browser navigation timed
+  out. No CAPTCHA, Cloudflare or bot check was bypassed.
+- During Phase 1, no bulk extraction, database, backend API or frontend work
+  was performed. The later extraction implementation and its limits are
+  recorded in `extraction_report.md`.
 
-## Initial method recommendations
+## Phase 1 exit status
 
-- Use each company's official country selector first, then inspect locally
-  selected pages in a browser. Keep country-specific source adapters separate
-  if URL, language or directory behavior differs.
-- Prefer a documented public directory or a public browser-visible endpoint
-  only after confirming its terms, unauthenticated accessibility, request
-  parameters, pagination and record types.
-- Use Playwright for locator interactions and JS-rendered content when allowed;
-  use Requests/HTTPX only for verified public endpoints/pages, with conservative
-  rates.
-- Keep company-owned sites and service centres distinct from independent
-  dealers/distributors. Do not infer a total from an incomplete search radius.
-- Do not use or reverse-engineer private endpoints, bypass CAPTCHAs/bot checks,
-  or treat access-denied pages as empty data.
-
-## What remains before Phase 1 can be marked complete
-
-See `PROJECT_STATUS.md` and `HANDOFF.md`. At minimum, inspect official
-country/regional pages and directory behavior for all company-country pairs,
-or document a specific unresolved access limitation with evidence. Update the
-matrix and the other four required Phase 1 outputs before starting extraction.
+The matrix and reports preserve unresolved country-specific locator and
+accessibility gaps, so Phase 1 remains **in progress** and is not claimed
+complete. At the user's direction, extraction began using the available
+evidence; see `extraction_report.md`, `PROJECT_STATUS.md` and `HANDOFF.md` for
+the current extraction status and remaining work.
