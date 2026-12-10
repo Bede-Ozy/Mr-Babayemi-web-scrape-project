@@ -1,6 +1,6 @@
 # Project Status
 
-**Last updated:** 2026-12-09
+**Last updated:** 2026-12-10
 **Current phase:** Phase 3 — client-facing application (implemented; validation complete)
 
 The user explicitly authorized application development before extraction
@@ -34,6 +34,10 @@ unverified company-country pairs as unknown and does not infer zero dealers.
 - Current Run 1 remains 586 clean records (580 dealer listings and six company
   locations), 80 coverage rows, 173 valid coordinate pairs, with incomplete
   source coverage. No new extraction was performed.
+- Added Vercel deployment entrypoint/configuration: root `main.py`, Python
+  3.14 pin, and explicit SQLite bundle inclusion. The app has not yet been
+  deployed to Vercel; follow the repository-root build instructions in
+  `README.md`.
 
 ## Extraction run 1
 
@@ -143,9 +147,9 @@ unverified company-country pairs as unknown and does not infer zero dealers.
 
 ## Next recommended work
 
-1. Review the running application at `http://127.0.0.1:8000` after a frontend
-   production build, or run the API and Vite development server separately as
-   documented in `README.md`.
+1. Import the GitHub repository into Vercel at the repository root, set the
+   frontend build command documented in `README.md`, deploy, and smoke-test the
+   production URL.
 2. Before public deployment, configure an explicit trusted host/origin policy,
    HTTPS, a managed database path, and deployment-specific resource limits.
    The requested application has no authentication; the URL grants access.

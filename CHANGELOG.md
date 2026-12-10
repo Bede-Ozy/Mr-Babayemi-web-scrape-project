@@ -67,3 +67,6 @@
 - Added API/export tests and updated project setup, authorization, status, and
   continuation documentation. Validation: 14 Python tests, TypeScript
   typecheck, production build, and production-mode HTTP smoke checks pass.
+- Pushed the application to the new GitHub `origin` on `main`; added a Vercel
+  FastAPI entrypoint, Python 3.14 runtime pin, explicit SQLite bundle inclusion,
+  and deployment instructions. Vercel deployment itself remains pending.

@@ -60,6 +60,38 @@ npm --prefix frontend run build
 python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 ```
 
+## Deploy to Vercel
+
+The repository is configured as a single Vercel project: FastAPI serves the
+React build and the same-origin API. The root `main.py` exposes the ASGI app,
+`.python-version` selects Python 3.14, and `vercel.json` includes the existing
+SQLite database in the serverless function bundle.
+
+1. In Vercel, choose **Add New → Project** and import
+   `Bede-Ozy/Mr-Babayemi-web-scrape-project` from GitHub.
+2. Set the **Root Directory** to the repository root (`./`), not `frontend`.
+   Select or allow Vercel to detect the FastAPI/Python project.
+3. Keep the **Install Command** at its detected default. Set the **Build
+   Command** to:
+
+   ```text
+   npm --prefix frontend ci && npm --prefix frontend run build
+   ```
+
+4. Leave **Output Directory** unset; FastAPI serves the built `frontend/dist`
+   assets and the SPA routes.
+5. Add no environment variables for the default same-origin deployment, then
+   click **Deploy**. Every push to `main` will trigger a production deployment.
+6. Smoke-test `/`, `/stories`, `/data`, `/methodology`,
+   `/api/health`, `/api/overview`, and the CSV/XLSX/SQLite download links.
+
+The application is intentionally login-free and publishes the contents of
+the tracked database to anyone with the deployment URL. The deployed API
+opens SQLite read-only; Vercel's serverless filesystem is not a persistent
+write target. To update the dataset, update the repository database through
+the extraction workflow and redeploy. For live write/update workflows, move
+to a managed persistent database before adding such behavior.
+
 Run backend and extraction tests, then frontend checks:
 
 ```powershell

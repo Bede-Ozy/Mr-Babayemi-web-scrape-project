@@ -29,6 +29,12 @@ zero-dealer finding.
   connections use SQLite read-only mode.
 - Validation completed: 14 Python tests, TypeScript typecheck, Vite production
   build, and HTTP smoke tests for `/`, `/stories`, and `/api/overview`.
+- GitHub `origin` is `https://github.com/Bede-Ozy/Mr-Babayemi-web-scrape-project.git`;
+  `main` was pushed and tracks `origin/main`.
+- Vercel deployment configuration is prepared but not deployed: root
+  `main.py` exports the FastAPI app, `.python-version` selects Python 3.14,
+  and `vercel.json` includes the SQLite file. The root README contains the
+  Vercel project settings and deployment smoke-test checklist.
 
 ## Research completed in this continuation
 
