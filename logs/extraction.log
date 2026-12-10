@@ -20,3 +20,67 @@
 2026-12-09 19:32:11,853Z INFO Run 1 finished: 586 clean records; 80 pairs; 0 quality issues; status=completed_with_gaps
 2026-12-09 19:36:16,327Z INFO Refreshed exports for run 1 without network requests
 2026-12-09 19:55:51,456Z INFO Refreshed exports for run 1 without network requests
+2026-12-10 10:21:41,623Z INFO Starting extraction run 2
+2026-12-10 10:21:53,422Z INFO Bosch Australia: 131 Sydney-area records
+2026-12-10 10:21:59,835Z INFO Bosch Singapore: 60 table rows, 60 clean records
+2026-12-10 10:22:05,216Z INFO Bosch Hong Kong: 26 table rows, 24 clean records
+2026-12-10 10:22:13,789Z INFO Makita Singapore: 45 dealer cards
+2026-12-10 10:22:19,639Z INFO Makita Singapore: added separately classified distributor location
+2026-12-10 10:37:35,912Z INFO Makita Philippines: 219 sitemap pages retrieved, 219 clean records
+2026-12-10 10:42:51,860Z INFO Makita Thailand: checked 77 province pages, 142 authorized service points, 142 clean records
+2026-12-10 10:42:54,670Z INFO Makita Japan: 5 company locations
+2026-12-10 10:44:03,076Z INFO Makita South Korea: 320 unique directory records over 27 pages
+2026-12-10 10:44:04,617Z INFO Run 2 finished: 947 clean records; 80 pairs; 2 quality issues; status=completed_with_gaps
+2026-12-10 10:47:31,767Z INFO Refreshed exports for run 2 without network requests
+2026-12-10 10:55:00,837Z INFO Refreshed exports for run 2 without network requests
+2026-12-10 12:10:51,428Z INFO Starting extraction run 3
+2026-12-10 12:11:00,417Z INFO Bosch Australia: 131 Sydney-area records
+2026-12-10 12:11:02,285Z INFO Bosch Nigeria locator center=Lagos longitude=3.3552568 latitude=6.6137395 radius_m=100000 results=91
+2026-12-10 12:11:05,838Z INFO Bosch Nigeria locator center=Ikeja longitude=3.351486 latitude=6.601838 radius_m=100000 results=91
+2026-12-10 12:11:09,515Z INFO Bosch Nigeria locator center=Abeokuta longitude=3.3619356 latitude=7.147502 radius_m=100000 results=92
+2026-12-10 12:11:12,486Z INFO Bosch Nigeria locator center=Ibadan longitude=3.9470396 latitude=7.3775355 radius_m=100000 results=62
+2026-12-10 12:11:14,677Z INFO Bosch Nigeria locator center=Osogbo longitude=4.5418141 latitude=7.7826709 radius_m=100000 results=14
+2026-12-10 12:11:16,434Z INFO Bosch Nigeria locator center=Ado-Ekiti longitude=5.2371087 latitude=7.6124263 radius_m=100000 results=8
+2026-12-10 12:11:18,179Z INFO Bosch Nigeria locator center=Akure longitude=5.2057909 latitude=7.2571325 radius_m=100000 results=4
+2026-12-10 12:11:19,852Z INFO Bosch Nigeria locator center=Ilorin longitude=4.5443923 latitude=8.5373356 radius_m=100000 results=5
+2026-12-10 12:11:21,362Z INFO Bosch Nigeria locator center=Lokoja longitude=6.733343 latitude=7.8023204 radius_m=100000 results=1
+2026-12-10 12:11:23,242Z INFO Bosch Nigeria locator center=Minna longitude=6.5463156 latitude=9.5835546 radius_m=100000 results=8
+2026-12-10 12:11:24,841Z INFO Bosch Nigeria locator center=Abuja longitude=7.4985259 latitude=9.0562646 radius_m=100000 results=14
+2026-12-10 12:11:26,524Z INFO Bosch Nigeria locator center=Lafia longitude=8.5226706 latitude=8.5060115 radius_m=100000 results=1
+2026-12-10 12:11:28,085Z INFO Bosch Nigeria locator center=Jos longitude=8.8583309 latitude=9.8965273 radius_m=100000 results=3
+2026-12-10 12:11:29,866Z INFO Bosch Nigeria locator center=Kaduna longitude=7.4337395 latitude=10.503644 radius_m=100000 results=8
+2026-12-10 12:11:32,256Z INFO Bosch Nigeria locator center=Kano longitude=8.5919561 latitude=12.0021794 radius_m=100000 results=8
+2026-12-10 12:11:35,626Z INFO Bosch Nigeria locator center=Dutse longitude=9.3556736 latitude=11.7159714 radius_m=100000 results=8
+2026-12-10 12:11:37,893Z INFO Bosch Nigeria locator center=Katsina longitude=7.6171539 latitude=12.9857517 radius_m=100000 results=1
+2026-12-10 12:11:40,446Z INFO Bosch Nigeria locator center=Gusau longitude=6.6745042 latitude=12.1628466 radius_m=100000 results=10
+2026-12-10 12:11:43,929Z INFO Bosch Nigeria locator center=Birnin Kebbi longitude=4.1956212 latitude=12.4317585 radius_m=100000 results=23
+2026-12-10 12:11:47,042Z INFO Bosch Nigeria locator center=Sokoto longitude=5.2475518 latitude=13.0058731 radius_m=100000 results=20
+2026-12-10 12:11:49,780Z INFO Bosch Nigeria locator center=Maiduguri longitude=13.1509672 latitude=11.8310981 radius_m=100000 results=2
+2026-12-10 12:11:52,028Z INFO Bosch Nigeria locator center=Damaturu longitude=11.9661922 latitude=11.7469961 radius_m=100000 results=3
+2026-12-10 12:11:54,091Z INFO Bosch Nigeria locator center=Bauchi longitude=9.8403959 latitude=10.3059966 radius_m=100000 results=2
+2026-12-10 12:11:55,856Z INFO Bosch Nigeria locator center=Gombe longitude=11.1730615 latitude=10.279142 radius_m=100000 results=1
+2026-12-10 12:11:57,808Z INFO Bosch Nigeria locator center=Yola longitude=12.4901854 latitude=9.2070251 radius_m=100000 results=1
+2026-12-10 12:11:59,690Z INFO Bosch Nigeria locator center=Jalingo longitude=11.3720623 latitude=8.8844627 radius_m=100000 results=1
+2026-12-10 12:12:01,291Z INFO Bosch Nigeria locator center=Enugu longitude=7.5138947 latitude=6.4482701 radius_m=100000 results=11
+2026-12-10 12:12:04,656Z INFO Bosch Nigeria locator center=Awka longitude=7.0821162 latitude=6.2220043 radius_m=100000 results=12
+2026-12-10 12:12:08,097Z INFO Bosch Nigeria locator center=Abakaliki longitude=8.1120116 latitude=6.3230608 radius_m=100000 results=3
+2026-12-10 12:12:10,346Z INFO Bosch Nigeria locator center=Umuahia longitude=7.4933142 latitude=5.5243165 radius_m=100000 results=39
+2026-12-10 12:12:14,329Z INFO Bosch Nigeria locator center=Owerri longitude=7.0390904 latitude=5.5096455 radius_m=100000 results=37
+2026-12-10 12:12:16,409Z INFO Bosch Nigeria locator center=Uyo longitude=7.9134356 latitude=5.0293287 radius_m=100000 results=21
+2026-12-10 12:12:18,531Z INFO Bosch Nigeria locator center=Calabar longitude=8.3417006 latitude=4.9757165 radius_m=100000 results=4
+2026-12-10 12:12:20,389Z INFO Bosch Nigeria locator center=Yenagoa longitude=6.3491975 latitude=4.9514468 radius_m=100000 results=26
+2026-12-10 12:12:22,441Z INFO Bosch Nigeria locator center=Port Harcourt longitude=6.974604 latitude=4.8472226 radius_m=100000 results=26
+2026-12-10 12:12:24,191Z INFO Bosch Nigeria locator center=Benin City longitude=5.6037465 latitude=6.334986 radius_m=100000 results=5
+2026-12-10 12:12:25,922Z INFO Bosch Nigeria locator center=Asaba longitude=6.6958939 latitude=6.2059295 radius_m=100000 results=13
+2026-12-10 12:12:27,486Z INFO Bosch Nigeria locator center=Makurdi longitude=8.539144 latitude=7.710636 radius_m=100000 results=1
+2026-12-10 12:12:27,506Z INFO Bosch Nigeria: 189 unique records from 38/38 searches; 680 hits, 491 repeated IDs, 159 beyond radius
+2026-12-10 12:12:34,776Z INFO Bosch Singapore: 60 table rows, 60 clean records
+2026-12-10 12:12:40,517Z INFO Bosch Hong Kong: 26 table rows, 24 clean records
+2026-12-10 12:12:47,578Z INFO Makita Singapore: 45 dealer cards
+2026-12-10 12:12:56,694Z INFO Makita Singapore: added separately classified distributor location
+2026-12-10 12:26:47,211Z INFO Makita Philippines: 219 sitemap pages retrieved, 219 clean records
+2026-12-10 12:31:34,763Z INFO Makita Thailand: checked 77 province pages, 142 authorized service points, 142 clean records
+2026-12-10 12:31:38,316Z INFO Makita Japan: 5 company locations
+2026-12-10 12:32:46,865Z INFO Makita South Korea: 320 unique directory records over 27 pages
+2026-12-10 12:32:54,185Z INFO Run 3 finished: 1137 clean records; 80 pairs; 192 quality issues; status=completed_with_gaps
+2026-12-10 12:46:26,282Z INFO Refreshed exports for run 3 without network requests

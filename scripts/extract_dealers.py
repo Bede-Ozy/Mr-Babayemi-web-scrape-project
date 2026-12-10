@@ -11,6 +11,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import xml.etree.ElementTree as ET
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
@@ -33,6 +34,59 @@ EXTRACTION_DATE = datetime.now(timezone.utc).date().isoformat()
 KOREA_API = "https://api.lkmakita.co.kr/api/call/agency/agencyList"
 KOREA_PAGE = "https://www.lkmakita.co.kr/customer/agency"
 BOSCH_AU_API = "https://www.bosch-pt.com.au/au/en/dealers/dealers"
+SOURCE_COUNTRY_NAMES = {
+    "AU": "Australia",
+    "HK": "Hong Kong",
+    "NG": "Nigeria",
+    "SG": "Singapore",
+    "JP": "Japan",
+    "KR": "South Korea",
+}
+BOSCH_NG_API = "https://www.bosch-professional.com/ng/en/dealers/dealers"
+BOSCH_NG_PAGE = "https://www.bosch-professional.com/ng/en/dealers/"
+HILTI_NG_DISTRIBUTOR_PAGE = (
+    "https://www.hilti.com.ng/articles/meet-our-hilti-distributor"
+)
+BOSCH_NG_SEARCH_CENTERS = [
+    ("Lagos", 3.3552568, 6.6137395),
+    ("Ikeja", 3.351486, 6.601838),
+    ("Abeokuta", 3.3619356, 7.147502),
+    ("Ibadan", 3.9470396, 7.3775355),
+    ("Osogbo", 4.5418141, 7.7826709),
+    ("Ado-Ekiti", 5.2371087, 7.6124263),
+    ("Akure", 5.2057909, 7.2571325),
+    ("Ilorin", 4.5443923, 8.5373356),
+    ("Lokoja", 6.733343, 7.8023204),
+    ("Minna", 6.5463156, 9.5835546),
+    ("Abuja", 7.4985259, 9.0562646),
+    ("Lafia", 8.5226706, 8.5060115),
+    ("Jos", 8.8583309, 9.8965273),
+    ("Kaduna", 7.4337395, 10.503644),
+    ("Kano", 8.5919561, 12.0021794),
+    ("Dutse", 9.3556736, 11.7159714),
+    ("Katsina", 7.6171539, 12.9857517),
+    ("Gusau", 6.6745042, 12.1628466),
+    ("Birnin Kebbi", 4.1956212, 12.4317585),
+    ("Sokoto", 5.2475518, 13.0058731),
+    ("Maiduguri", 13.1509672, 11.8310981),
+    ("Damaturu", 11.9661922, 11.7469961),
+    ("Bauchi", 9.8403959, 10.3059966),
+    ("Gombe", 11.1730615, 10.279142),
+    ("Yola", 12.4901854, 9.2070251),
+    ("Jalingo", 11.3720623, 8.8844627),
+    ("Enugu", 7.5138947, 6.4482701),
+    ("Awka", 7.0821162, 6.2220043),
+    ("Abakaliki", 8.1120116, 6.3230608),
+    ("Umuahia", 7.4933142, 5.5243165),
+    ("Owerri", 7.0390904, 5.5096455),
+    ("Uyo", 7.9134356, 5.0293287),
+    ("Calabar", 8.3417006, 4.9757165),
+    ("Yenagoa", 6.3491975, 4.9514468),
+    ("Port Harcourt", 6.974604, 4.8472226),
+    ("Benin City", 5.6037465, 6.334986),
+    ("Asaba", 6.6958939, 6.2059295),
+    ("Makurdi", 8.539144, 7.710636),
+]
 
 RECORD_COLUMNS = [
     "record_id",
@@ -169,6 +223,10 @@ def parse_coordinate(value: Any) -> float | None:
         return None
 
 
+def normalize_source_country(value: str) -> str:
+    return SOURCE_COUNTRY_NAMES.get(value.upper(), value)
+
+
 def coordinates_from_map_url(url: str | None) -> tuple[float | None, float | None]:
     if not url:
         return None, None
@@ -176,6 +234,239 @@ def coordinates_from_map_url(url: str | None) -> tuple[float | None, float | Non
     if not match:
         return None, None
     return float(match.group(1)), float(match.group(2))
+
+
+def coordinates_from_google_query(url: str | None) -> tuple[float | None, float | None]:
+    if not url:
+        return None, None
+    query = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
+    values = query.get("q", [])
+    if not values:
+        return None, None
+    match = re.fullmatch(
+        r"\s*([+-]?\d+(?:\.\d+)?)\s+([+-]?\d+(?:\.\d+)?)\s*",
+        values[0],
+    )
+    if not match:
+        return None, None
+    return float(match.group(1)), float(match.group(2))
+
+
+def parse_makita_thailand_locations(html: str) -> list[dict[str, Any]]:
+    soup = BeautifulSoup(html, "html.parser")
+    locations = []
+    for card in soup.select(".card"):
+        body = card.select_one(".card-body")
+        title = body.select_one(".card-title") if body else None
+        if title is None:
+            continue
+        name = clean_text(title.get_text(" ", strip=True))
+        address_node = next(
+            (
+                node
+                for node in body.select("p.card-text")
+                if "my-0" not in (node.get("class") or [])
+            ),
+            None,
+        )
+        address = (
+            clean_text(address_node.get_text(" ", strip=True))
+            if address_node
+            else None
+        )
+        phone_lines = [
+            clean_text(node.get_text(" ", strip=True))
+            for node in body.select("p")
+            if re.match(
+                r"^(?:Mobile\d*|TEL\d*):",
+                clean_text(node.get_text(" ", strip=True)) or "",
+                re.IGNORECASE,
+            )
+        ]
+        phone_number = "; ".join(
+            re.sub(r"^[^:]+:\s*", "", value)
+            for value in phone_lines
+            if value
+        ) or None
+        email_link = body.select_one('a[href^="mailto:"]')
+        email_address = None
+        if email_link:
+            email_address = clean_text(
+                urllib.parse.unquote(email_link.get("href", "").split(":", 1)[1])
+            ) or clean_text(email_link.get_text(" ", strip=True))
+        map_link = next(
+            (
+                anchor.get("href")
+                for anchor in card.select("a[href]")
+                if "maps.google" in anchor.get("href", "").casefold()
+            ),
+            None,
+        )
+        location_area = card.select_one(".card-header")
+        locations.append(
+            {
+                "dealer_name": name,
+                "address": address,
+                "phone_number": phone_number,
+                "phone_lines": [value for value in phone_lines if value],
+                "email_address": email_address,
+                "location_area": (
+                    clean_text(location_area.get_text(" ", strip=True))
+                    if location_area
+                    else None
+                ),
+                "map_url": map_link,
+            }
+        )
+    return locations
+
+
+def parse_makita_philippines_location(
+    html: str, source_url: str
+) -> dict[str, Any] | None:
+    soup = BeautifulSoup(html, "html.parser")
+    main = soup.select_one("main.mapster-wp-location-single-page")
+    if main is None:
+        return None
+    name_node = main.select_one("h1")
+    category_node = main.select_one("h2")
+    if name_node is None or category_node is None:
+        return None
+    name = clean_text(name_node.get_text(" ", strip=True))
+    category = clean_text(category_node.get_text(" ", strip=True))
+    if not name or not category:
+        return None
+    category_lower = category.casefold()
+    if "dealer" in category_lower:
+        business_type = "site_listed_dealer"
+    elif "service" in category_lower:
+        business_type = (
+            "authorized_service_partner"
+            if "authoriz" in category_lower or "accredited" in category_lower
+            else "service_centre"
+        )
+    else:
+        return None
+    content = main.select_one(".post_content")
+    address_node = content.select_one("h4") if content else None
+    address = (
+        clean_text(address_node.get_text(" ", strip=True))
+        if address_node
+        else None
+    )
+    phone_link = content.select_one('a[href^="tel:"]') if content else None
+    email_link = content.select_one('a[href^="mailto:"]') if content else None
+    map_link = None
+    if content:
+        map_link = next(
+            (
+                anchor.get("href")
+                for anchor in content.select("a[href]")
+                if "google." in anchor.get("href", "").casefold()
+            ),
+            None,
+        )
+    slug = urllib.parse.urlparse(source_url).path.rstrip("/").rsplit("/", 1)[-1]
+    return {
+        "dealer_name": name,
+        "listing_category": category,
+        "business_type": business_type,
+        "address": address,
+        "phone_number": (
+            clean_text(phone_link.get_text(" ", strip=True))
+            or clean_text(phone_link.get("href", "").split(":", 1)[1])
+            if phone_link
+            else None
+        ),
+        "email_address": (
+            clean_text(email_link.get_text(" ", strip=True))
+            or clean_text(email_link.get("href", "").split(":", 1)[1])
+            if email_link
+            else None
+        ),
+        "map_url": map_link,
+        "source_record_id": slug,
+    }
+
+
+def parse_bosch_nigeria_result(item: dict[str, Any]) -> dict[str, Any] | None:
+    dealer = item.get("dealer")
+    if not isinstance(dealer, dict):
+        return None
+    address_data = dealer.get("address")
+    if not isinstance(address_data, dict):
+        return None
+    retailer_types = dealer.get("retailerTypes") or []
+    properties = item.get("properties") or {}
+    if "regular_dealer" not in retailer_types and "regular-dealer" not in properties:
+        return None
+
+    street_line = ", ".join(
+        value
+        for value in (
+            clean_text(address_data.get("street")),
+            clean_text(address_data.get("street2")),
+        )
+        if value
+    )
+    locality = " ".join(
+        value
+        for value in (
+            clean_text(address_data.get("city")),
+            clean_text(address_data.get("province")),
+            clean_text(address_data.get("zip")),
+        )
+        if value
+    )
+    address = ", ".join(value for value in (street_line, locality) if value)
+    return {
+        "dealer_name": clean_text(dealer.get("name") or address_data.get("name")),
+        "address": address or None,
+        "phone_number": clean_text(address_data.get("phone")),
+        "email_address": clean_text(address_data.get("email")),
+        "latitude": parse_coordinate(address_data.get("latitude")),
+        "longitude": parse_coordinate(address_data.get("longitude")),
+        "gps_source": BOSCH_NG_API,
+        "business_type": "site_listed_dealer",
+        "country_raw": clean_text(address_data.get("country")),
+        "source_record_id": clean_text(dealer.get("id")),
+        "fax_number": clean_text(address_data.get("fax")),
+        "website": clean_text(dealer.get("website")),
+        "source_notes": None,
+    }
+
+
+def parse_hilti_nigeria_distributor(html: str) -> dict[str, Any] | None:
+    soup = BeautifulSoup(html, "html.parser")
+    text = clean_text(soup.get_text(" ", strip=True)) or ""
+    heading = next(
+        (
+            clean_text(node.get_text(" ", strip=True))
+            for node in soup.find_all(["h1", "h2", "h3"])
+            if "anker support services" in (node.get_text(" ", strip=True) or "").casefold()
+        ),
+        None,
+    )
+    if not heading or "authorized importer and distributor" not in text.casefold():
+        return None
+    address_match = re.search(
+        r"\bshowroom in\s+(.+?)\s*;\s*a large stock",
+        text,
+        re.IGNORECASE,
+    )
+    if address_match is None:
+        return None
+    return {
+        "dealer_name": "Anker Support Services Ltd.",
+        "source_name": heading,
+        "address": clean_text(address_match.group(1)),
+        "business_type": "distributor",
+        "source_record_id": "anker-support-services-ltd",
+        "source_statement": (
+            "Hilti identifies Anker Support Services Ltd. as an authorized "
+            "importer and distributor since 2016."
+        ),
+    }
 
 
 def stable_record_id(record: dict[str, Any]) -> str:
@@ -361,6 +652,9 @@ class Extraction:
             headers["Accept"] = "application/json"
             headers["Origin"] = "https://www.lkmakita.co.kr"
             headers["Referer"] = KOREA_PAGE
+        if url.startswith(BOSCH_NG_API):
+            headers["Origin"] = "https://www.bosch-professional.com"
+            headers["Referer"] = BOSCH_NG_PAGE
         request = urllib.request.Request(
             url, data=data, headers=headers, method=method
         )
@@ -676,6 +970,293 @@ class Extraction:
         )
         self.logger.info("Bosch Australia: %d Sydney-area records", len(results))
 
+    def extract_bosch_nigeria(self) -> None:
+        company, country = "Bosch Professional", "Nigeria"
+        source_url = self.matrix_source(company, country)
+        radius_m = 100000
+        successful_searches = 0
+        total_hits = 0
+        duplicate_hits = 0
+        outside_radius_hits = 0
+        failed_centers: list[str] = []
+        seen_source_ids: set[str] = set()
+        inconsistent_source_ids: set[str] = set()
+
+        for search_index, (center, longitude, latitude) in enumerate(
+            BOSCH_NG_SEARCH_CENTERS
+        ):
+            if search_index:
+                time.sleep(0.75)
+            body = urllib.parse.urlencode(
+                {
+                    "longitude": str(longitude),
+                    "latitude": str(latitude),
+                    "radius": str(radius_m),
+                    "filterParameters": "regular-dealer",
+                }
+            ).encode("ascii")
+            try:
+                payload = json.loads(
+                    self.request(
+                        company,
+                        country,
+                        BOSCH_NG_API,
+                        method="POST",
+                        data=body,
+                        content_type="application/x-www-form-urlencoded",
+                    )
+                )
+                results = payload.get("results") if isinstance(payload, dict) else None
+                if not isinstance(results, list):
+                    raise ValueError(f"{center} response has no results array")
+            except (
+                urllib.error.HTTPError,
+                urllib.error.URLError,
+                TimeoutError,
+                ValueError,
+                json.JSONDecodeError,
+            ) as error:
+                failed_centers.append(center)
+                self.logger.error(
+                    "Bosch Nigeria search failed center=%s coordinates=(%s,%s): %s",
+                    center,
+                    longitude,
+                    latitude,
+                    error,
+                )
+                continue
+
+            successful_searches += 1
+            total_hits += len(results)
+            self.logger.info(
+                "Bosch Nigeria locator center=%s longitude=%s latitude=%s "
+                "radius_m=%d results=%d",
+                center,
+                longitude,
+                latitude,
+                radius_m,
+                len(results),
+            )
+            for item in results:
+                if not isinstance(item, dict):
+                    item = {"unparsed_result": item}
+                distance = parse_coordinate(item.get("distance"))
+                if distance is not None and distance > radius_m:
+                    outside_radius_hits += 1
+                dealer = item.get("dealer")
+                address_data = (
+                    dealer.get("address")
+                    if isinstance(dealer, dict)
+                    else None
+                )
+                if not isinstance(address_data, dict):
+                    address_data = {}
+                source_id = (
+                    clean_text(dealer.get("id"))
+                    if isinstance(dealer, dict)
+                    else None
+                )
+                country_raw = clean_text(address_data.get("country"))
+                hit = {
+                    "center": center,
+                    "longitude": longitude,
+                    "latitude": latitude,
+                    "radius_m": radius_m,
+                    "distance": item.get("distance"),
+                }
+                raw = {
+                    "source_record_id": source_id,
+                    "center_source": "Bosch locator Google Places autocomplete",
+                    "search_hit": hit,
+                    "search_hits": [hit],
+                    "locator_result": item,
+                }
+                record = parse_bosch_nigeria_result(item)
+                if country_raw and country_raw.upper() not in ("NG", "NIGERIA"):
+                    self.process_record(
+                        company,
+                        country,
+                        source_url,
+                        BOSCH_NG_API,
+                        raw,
+                        {},
+                        country_raw,
+                        f"source_country_outside_Nigeria:{country_raw}",
+                    )
+                    continue
+                if not country_raw:
+                    self.process_record(
+                        company,
+                        country,
+                        source_url,
+                        BOSCH_NG_API,
+                        raw,
+                        {},
+                        None,
+                        "missing_source_country",
+                    )
+                    continue
+                if record is None:
+                    self.process_record(
+                        company,
+                        country,
+                        source_url,
+                        BOSCH_NG_API,
+                        raw,
+                        {},
+                        country_raw,
+                        "not_a_verified_regular_dealer_or_unparseable_result",
+                    )
+                    continue
+                if source_id and source_id in seen_source_ids:
+                    duplicate_hits += 1
+                    prior = self.connection.execute(
+                        """SELECT observation_id, raw_json FROM raw_observations
+                           WHERE run_id = ? AND company_source = ? AND country = ?
+                             AND source_record_id = ?
+                           ORDER BY observation_id LIMIT 1""",
+                        (self.run_id, company, country, source_id),
+                    ).fetchone()
+                    if prior is None:
+                        raise ValueError(
+                            f"Missing saved raw observation for Bosch source ID {source_id}"
+                        )
+                    prior_raw = json.loads(prior["raw_json"])
+                    prior_raw.setdefault("search_hits", []).append(hit)
+                    prior_item = prior_raw.get("locator_result")
+                    prior_dealer = (
+                        prior_item.get("dealer")
+                        if isinstance(prior_item, dict)
+                        else None
+                    )
+                    if json.dumps(
+                        prior_dealer, ensure_ascii=False, sort_keys=True
+                    ) != json.dumps(dealer, ensure_ascii=False, sort_keys=True):
+                        prior_raw.setdefault("alternate_locator_results", []).append(
+                            {"search_hit": hit, "dealer": dealer}
+                        )
+                        if source_id not in inconsistent_source_ids:
+                            inconsistent_source_ids.add(source_id)
+                            self.add_quality_issue(
+                                "warning",
+                                "source_record_changed_across_searches",
+                                f"Bosch source ID {source_id} returned differing dealer "
+                                "fields across search centres; the first clean version "
+                                "and later raw payloads are preserved.",
+                                company,
+                                country,
+                            )
+                    self.connection.execute(
+                        "UPDATE raw_observations SET raw_json = ? WHERE observation_id = ?",
+                        (
+                            json.dumps(prior_raw, ensure_ascii=False, sort_keys=True),
+                            prior["observation_id"],
+                        ),
+                    )
+                    self.connection.commit()
+                    continue
+
+                self.process_record(
+                    company,
+                    country,
+                    source_url,
+                    BOSCH_NG_API,
+                    raw,
+                    record,
+                    country_raw,
+                )
+                if source_id:
+                    seen_source_ids.add(source_id)
+
+        if successful_searches == 0:
+            raise ValueError("No Bosch Nigeria locator searches succeeded")
+        if outside_radius_hits:
+            self.add_quality_issue(
+                "warning",
+                "locator_results_outside_requested_radius",
+                f"The locator returned {outside_radius_hits} results with a "
+                f"reported distance greater than the selected {radius_m} m radius; "
+                "the response distance and originating search are preserved in raw evidence.",
+                company,
+                country,
+            )
+        failed_note = (
+            f" Failed centers: {', '.join(failed_centers)}."
+            if failed_centers
+            else ""
+        )
+        unique_records = self.clean_counts[(company, country)]
+        self.set_result(
+            company,
+            country,
+            "partial_locator_sample",
+            f"{successful_searches} of {len(BOSCH_NG_SEARCH_CENTERS)} place-autocomplete "
+            f"searches completed at a {radius_m // 1000} km radius, covering the 36 "
+            "state capitals and FCT plus the Lagos metropolitan centre. The locator "
+            f"returned {total_hits} result hits, including {duplicate_hits} repeated "
+            f"source IDs, and {unique_records} unique verified records.",
+            "The locator exposes no nationwide total or pagination. Overlapping "
+            "city-radius searches are not a country-wide completeness guarantee, "
+            "and some returned distances exceed the selected radius."
+            + failed_note,
+            declared_total=None,
+        )
+        self.logger.info(
+            "Bosch Nigeria: %d unique records from %d/%d searches; %d hits, "
+            "%d repeated IDs, %d beyond radius",
+            unique_records,
+            successful_searches,
+            len(BOSCH_NG_SEARCH_CENTERS),
+            total_hits,
+            duplicate_hits,
+            outside_radius_hits,
+        )
+
+    def extract_hilti_nigeria(self) -> None:
+        company, country = "Hilti", "Nigeria"
+        html = self.request(
+            company, country, HILTI_NG_DISTRIBUTOR_PAGE
+        ).decode("utf-8", "replace")
+        distributor = parse_hilti_nigeria_distributor(html)
+        if distributor is None:
+            raise ValueError("Hilti Nigeria distributor profile was not recognized")
+        raw = dict(distributor)
+        record = {
+            "dealer_name": distributor["dealer_name"],
+            "address": distributor["address"],
+            "phone_number": None,
+            "email_address": None,
+            "latitude": None,
+            "longitude": None,
+            "gps_source": None,
+            "business_type": "distributor",
+            "source_record_id": distributor["source_record_id"],
+            "source_notes": (
+                "Hilti's official profile identifies the business as an authorized "
+                "importer/distributor and describes a Lagos showroom; it does not "
+                "provide a street number or contact details."
+            ),
+        }
+        self.process_record(
+            company,
+            country,
+            HILTI_NG_DISTRIBUTOR_PAGE,
+            HILTI_NG_DISTRIBUTOR_PAGE,
+            raw,
+            record,
+        )
+        self.set_result(
+            company,
+            country,
+            "partial_locator_sample",
+            "One official authorized importer/distributor profile and Lagos "
+            "showroom were verified; this is not a nationwide dealer directory.",
+            "The profile does not provide a complete street address, phone, email, "
+            "GPS coordinates, a declared network total, or a full list of dealer "
+            "locations. Sales representatives named for other cities are not "
+            "counted as physical dealer locations.",
+        )
+
     def extract_bosch_table(self, country: str) -> None:
         company = "Bosch Professional"
         source_url = self.matrix_source(company, country)
@@ -855,6 +1436,218 @@ class Extraction:
         )
         self.logger.info(
             "Makita Singapore: %d dealer cards", self.clean_counts[(company, country)]
+        )
+
+    def extract_makita_philippines(self) -> None:
+        company, country = "Makita", "Philippines"
+        source_url = self.matrix_source(company, country)
+        sitemap_url = "https://clkmakita.ph/mapster-wp-location-sitemap.xml"
+        sitemap = ET.fromstring(self.request(company, country, sitemap_url))
+        namespace = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+        detail_urls = []
+        for location in sitemap.findall(f".//{namespace}loc"):
+            location_url = clean_text(location.text)
+            if not location_url:
+                continue
+            parsed = urllib.parse.urlparse(location_url)
+            if (
+                parsed.hostname != "clkmakita.ph"
+                or not parsed.path.startswith("/mapster-wp-location/")
+            ):
+                continue
+            if parsed.path.rstrip("/") == "/mapster-wp-location":
+                continue
+            detail_urls.append(location_url)
+        if not detail_urls:
+            raise ValueError("Makita Philippines location sitemap contained no detail pages")
+
+        errors: list[str] = []
+        captured_pages = 0
+        for index, location_url in enumerate(detail_urls):
+            if index:
+                time.sleep(0.75)
+            try:
+                html = self.request(company, country, location_url).decode(
+                    "utf-8", "replace"
+                )
+            except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError) as error:
+                detail = f"{location_url}: {type(error).__name__}: {error}"
+                errors.append(detail)
+                self.logger.error("%s / %s: %s", company, country, detail)
+                continue
+            captured_pages += 1
+            parsed_record = parse_makita_philippines_location(html, location_url)
+            if parsed_record is None:
+                errors.append(f"{location_url}: page had no verified dealer/service category")
+                self.add_observation(
+                    company,
+                    country,
+                    source_url,
+                    location_url,
+                    {"source_url": location_url},
+                    None,
+                    exclusion_reason=(
+                        "The official location page did not expose a recognized "
+                        "dealer or service-centre category."
+                    ),
+                )
+                continue
+            raw = dict(parsed_record)
+            map_link = parsed_record["map_url"]
+            latitude, longitude = coordinates_from_map_url(map_link)
+            if latitude is None or longitude is None:
+                latitude, longitude = coordinates_from_google_query(map_link)
+            record = {
+                **parsed_record,
+                "latitude": latitude,
+                "longitude": longitude,
+                "gps_source": map_link if latitude is not None else None,
+                "source_notes": (
+                    "Official Makita Philippines location listing; category is "
+                    f"{parsed_record['listing_category']}."
+                ),
+            }
+            self.process_record(
+                company, country, location_url, location_url, raw, record
+            )
+
+        status = "source_listing_extracted" if not errors else "partial_locator_sample"
+        limitation = (
+            "The public sitemap's location pages were retrieved; it does not "
+            "establish a current national dealer total or confirm that every "
+            "listing remains active."
+        )
+        error_detail = None
+        if errors:
+            limitation += " Some detail pages failed or lacked a recognized category."
+            error_detail = f"{len(errors)} of {len(detail_urls)} location pages had issues."
+            self.source_errors.append(f"{company} / {country}: {error_detail}")
+        self.set_result(
+            company,
+            country,
+            status,
+            f"Retrieved {captured_pages} of {len(detail_urls)} official sitemap "
+            "location detail pages.",
+            limitation,
+            pages_captured=captured_pages,
+            pages_reported=len(detail_urls),
+            error=error_detail,
+        )
+        self.logger.info(
+            "Makita Philippines: %d sitemap pages retrieved, %d clean records",
+            captured_pages,
+            self.clean_counts[(company, country)],
+        )
+
+    def extract_makita_thailand(self) -> None:
+        company, country = "Makita", "Thailand"
+        source_url = self.matrix_source(company, country)
+        selector_url = f"{source_url}?MKTRG=1"
+        selector_html = self.request(company, country, selector_url).decode(
+            "utf-8", "replace"
+        )
+        selector = BeautifulSoup(selector_html, "html.parser")
+        province_select = selector.select_one("select#ProvinceDD")
+        if province_select is None:
+            raise ValueError("Makita Thailand locator did not expose its province selector")
+
+        provinces: dict[str, str] = {}
+        for option in province_select.select("option[value]"):
+            province_url = clean_text(option.get("value"))
+            province_name = clean_text(option.get_text(" ", strip=True))
+            if not province_url or not province_name:
+                continue
+            parsed = urllib.parse.urlparse(province_url)
+            parameters = urllib.parse.parse_qs(parsed.query)
+            if (
+                parsed.hostname != "www.makita.co.th"
+                or parsed.path != "/Home/ASP"
+                or set(parameters) != {"MKTRG", "MKTPV"}
+                or any(
+                    len(values) != 1 or not values[0].isdigit()
+                    for values in parameters.values()
+                )
+            ):
+                raise ValueError(
+                    "Makita Thailand province selector contained an unexpected link"
+                )
+            provinces[province_url] = province_name
+        if not provinces:
+            raise ValueError("Makita Thailand locator exposed no province entries")
+
+        errors: list[str] = []
+        listed_locations = 0
+        for province_url, province_name in provinces.items():
+            time.sleep(0.75)
+            try:
+                html = self.request(company, country, province_url).decode(
+                    "utf-8", "replace"
+                )
+            except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError) as error:
+                detail = f"{province_name}: {type(error).__name__}: {error}"
+                errors.append(detail)
+                self.logger.error("%s / %s: %s", company, country, detail)
+                continue
+            for location in parse_makita_thailand_locations(html):
+                listed_locations += 1
+                map_link = location["map_url"]
+                latitude, longitude = coordinates_from_google_query(map_link)
+                raw = {
+                    **location,
+                    "province_selector": province_name,
+                    "source_record_id": None,
+                }
+                record = {
+                    "dealer_name": location["dealer_name"],
+                    "address": location["address"],
+                    "phone_number": location["phone_number"],
+                    "email_address": location["email_address"],
+                    "latitude": latitude,
+                    "longitude": longitude,
+                    "gps_source": (
+                        map_link if latitude is not None and longitude is not None else None
+                    ),
+                    "business_type": "authorized_service_point",
+                    "source_record_id": None,
+                    "fax_number": None,
+                    "website": None,
+                    "source_notes": (
+                        "Listed by Makita Thailand as an Authorized Service Point; "
+                        "ownership is not established and it is not counted as a dealer."
+                    ),
+                }
+                self.process_record(
+                    company, country, province_url, province_url, raw, record
+                )
+
+        status = "source_listing_extracted" if not errors else "partial_locator_sample"
+        limitation = (
+            "All province links exposed by the official locator were requested. "
+            "The directory publishes no authoritative total; empty province "
+            "results are not interpreted as proof that no service locations exist."
+        )
+        error_detail = None
+        if errors:
+            limitation += " Some province pages were inaccessible."
+            error_detail = f"{len(errors)} of {len(provinces)} province pages failed."
+            self.source_errors.append(f"{company} / {country}: {error_detail}")
+        self.set_result(
+            company,
+            country,
+            status,
+            f"Checked {len(provinces) - len(errors)} of {len(provinces)} "
+            "official province selector pages for Authorized Service Points.",
+            limitation,
+            pages_captured=len(provinces) - len(errors),
+            pages_reported=len(provinces),
+            error=error_detail,
+        )
+        self.logger.info(
+            "Makita Thailand: checked %d province pages, %d authorized service "
+            "points, %d clean records",
+            len(provinces) - len(errors),
+            listed_locations,
+            self.clean_counts[(company, country)],
         )
 
     def extract_makita_singapore_distributor(self) -> None:
@@ -1270,13 +2063,6 @@ class Extraction:
         ).fetchall()
         allowed_companies = {row["Company"] for row in self.matrix_rows}
         allowed_countries = {row["Country"] for row in self.matrix_rows}
-        source_country_names = {
-            "AU": "Australia",
-            "HK": "Hong Kong",
-            "SG": "Singapore",
-            "JP": "Japan",
-            "KR": "South Korea",
-        }
         identity_counts = Counter()
         for row in records:
             record_id = row["record_id"]
@@ -1290,9 +2076,7 @@ class Extraction:
                 )
             country_raw = row["country_raw"]
             if country_raw:
-                normalized_source_country = source_country_names.get(
-                    country_raw, country_raw
-                )
+                normalized_source_country = normalize_source_country(country_raw)
                 if normalized_source_country != row["country"]:
                     self.add_quality_issue(
                         "error",
@@ -1469,11 +2253,21 @@ class Extraction:
                 (self.run_id,),
             )
         ]
+        dealer_types = {
+            "site_listed_dealer",
+            "independent_dealer",
+            "distributor",
+            "authorized_sales_partner",
+        }
+        dealer_pairs = {
+            (row["company_source"], row["country"])
+            for row in record_rows
+            if row["business_type"] in dealer_types
+        }
         unavailable = [
             row
             for row in coverage_rows
-            if row["extraction_status"]
-            not in ("source_listing_extracted", "partial_locator_sample")
+            if (row["Company"], row["Country"]) not in dealer_pairs
         ]
         write_csv(EXPORTS / "dealer_records.csv", record_rows)
         write_csv(EXPORTS / "coverage.csv", coverage_rows)
@@ -1543,6 +2337,19 @@ class Extraction:
         type_counts = Counter(row["business_type"] for row in records)
         coverage_counts = Counter(row["extraction_status"] for row in coverage)
         error_counts = Counter(row["severity"] for row in issues)
+        coverage_by_pair = {
+            (row["Company"], row["Country"]): row for row in coverage
+        }
+        philippines_coverage = coverage_by_pair[("Makita", "Philippines")]
+        thailand_coverage = coverage_by_pair[("Makita", "Thailand")]
+        philippines_count = sum(
+            row["company_source"] == "Makita" and row["country"] == "Philippines"
+            for row in records
+        )
+        thailand_count = sum(
+            row["company_source"] == "Makita" and row["country"] == "Thailand"
+            for row in records
+        )
         dealer_types = {
             "site_listed_dealer",
             "independent_dealer",
@@ -1550,6 +2357,25 @@ class Extraction:
             "authorized_sales_partner",
         }
         dealer_count = sum(1 for row in records if row["business_type"] in dealer_types)
+        service_partner_types = {
+            "authorized_service_partner",
+            "authorized_service_point",
+            "service_centre",
+        }
+        service_partner_count = sum(
+            1 for row in records if row["business_type"] in service_partner_types
+        )
+        company_location_count = len(records) - dealer_count - service_partner_count
+        dealer_pairs = {
+            (row["company_source"], row["country"])
+            for row in records
+            if row["business_type"] in dealer_types
+        }
+        service_partner_pairs = {
+            (row["company_source"], row["country"])
+            for row in records
+            if row["business_type"] in service_partner_types
+        }
         missing_phone = sum(not row["phone_number"] for row in records)
         missing_email = sum(not row["email_address"] for row in records)
         missing_coordinates = sum(
@@ -1567,9 +2393,11 @@ class Extraction:
             "",
             "## Results",
             "",
-            f"- Clean records: **{len(records)}** ({dealer_count} site-listed dealer records; "
-            f"{len(records) - dealer_count} company-network locations).",
-            f"- Company-country pairs with dealer records: **{sum(1 for row in coverage if row['clean_record_count'] and row['extraction_status'] != 'company_locations_only')} of 80**.",
+            f"- Clean records: **{len(records)}** ({dealer_count} dealer/distributor records; "
+            f"{service_partner_count} authorized service-point records; "
+            f"{company_location_count} other non-dealer records).",
+            f"- Company-country pairs with dealer/distributor records: **{len(dealer_pairs)} of 80**; "
+            f"additional pairs with service-location records: **{len(service_partner_pairs - dealer_pairs)}**.",
             f"- Source listings extracted: **{coverage_counts['source_listing_extracted']}**; "
             f"partial locator samples: **{coverage_counts['partial_locator_sample']}**; "
             f"company-location-only sources: **{coverage_counts['company_locations_only']}**.",
@@ -1647,6 +2475,16 @@ class Extraction:
                 "and email for its owned wholesale distributor; it is recorded separately and "
                 "is not counted as an independent dealer. The dealer page does not provide an "
                 "authoritative network total or explicit authorization statement for every listing.",
+                f"- **Makita Philippines:** {philippines_count} dealer records were retrieved "
+                f"from {philippines_coverage['pages_captured']} of "
+                f"{philippines_coverage['pages_reported']} public sitemap detail pages. The "
+                "sitemap is not an authoritative active-dealer total; unavailable contact fields "
+                "and coordinates remain NULL.",
+                f"- **Makita Thailand:** {thailand_count} Authorized Service Point records were "
+                f"retrieved from {thailand_coverage['pages_captured']} of "
+                f"{thailand_coverage['pages_reported']} province pages. These are service "
+                "locations with unverified ownership, not dealer records; coordinates were "
+                "retained only when explicitly present in official map links.",
                 "- **Makita Japan:** five named company headquarters/plant/office/distribution "
                 "locations are included as non-dealer records. Aggregate branch and sales-office "
                 "counts were not expanded into individual records.",
@@ -1736,6 +2574,16 @@ class Extraction:
                 "Australia",
                 self.extract_bosch_australia,
             ),
+            ("Bosch Professional", "Nigeria"): (
+                "Bosch Professional",
+                "Nigeria",
+                self.extract_bosch_nigeria,
+            ),
+            ("Hilti", "Nigeria"): (
+                "Hilti",
+                "Nigeria",
+                self.extract_hilti_nigeria,
+            ),
             ("Bosch Professional", "Singapore"): (
                 "Bosch Professional",
                 "Singapore",
@@ -1755,6 +2603,16 @@ class Extraction:
                 "Makita",
                 "Singapore",
                 self.extract_makita_singapore_distributor,
+            ),
+            ("Makita", "Philippines"): (
+                "Makita",
+                "Philippines",
+                self.extract_makita_philippines,
+            ),
+            ("Makita", "Thailand"): (
+                "Makita",
+                "Thailand",
+                self.extract_makita_thailand,
             ),
             ("Makita", "Japan"): ("Makita", "Japan", self.extract_makita_japan),
             ("Makita", "South Korea"): (

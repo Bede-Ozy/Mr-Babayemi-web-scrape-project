@@ -24,8 +24,10 @@ they are not interpreted as zero dealers.
 | Company / country | Method | Scope and limitation |
 |---|---|---|
 | Bosch Professional / Australia | One UI-observed public POST with the same Sydney search and 50 km radius | 131 listed dealers; a local-area sample, not national coverage. |
+| Bosch Professional / Nigeria | Page-triggered public POST after selecting valid autocomplete places | 38 overlapping 100 km searches from the 36 state capitals, FCT and Lagos metropolitan centre; deduplicated by Bosch source ID. The endpoint exposes no country-wide total or pagination and some results are beyond the selected radius. |
 | Bosch Professional / Singapore | Parse the official public HTML dealer table | 60 source rows extracted; no authoritative expected total. |
 | Bosch Professional / Hong Kong | Parse the official Traditional Chinese dealer table | 26 source rows; two Macau listings retained in raw observations and excluded from Hong Kong clean records. |
+| Hilti / Nigeria | Parse the official authorized-distributor profile | One verified importer/distributor and described Lagos showroom; not a nationwide directory. Missing contact and GPS data remain NULL. |
 | Makita / Singapore | Parse all visible cards on the official Find a Dealer page and the official company's contact block | 45 site-listed dealers plus one separately classified owned-distributor location with address, phone and email; authorization is not claimed for every dealer listing, and no authoritative total is published. |
 | Makita / Japan | Parse individually named official network locations | Five company-owned locations are included as non-dealer records; aggregate branch/sales-office totals were not expanded. |
 | Makita / South Korea | Retrieve the public JSON request observed when the official directory UI changed pages | 320 unique entries over 27 pages, matching the API's declared total. This validates directory pagination, not the whole network. |

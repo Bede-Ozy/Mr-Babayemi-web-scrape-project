@@ -6,17 +6,31 @@ Tool in the 20 countries listed in `config/target_countries.json`.
 
 ## Current milestone
 
-The client-facing application is being built over the preserved SQLite
-database. Run 1 contains 586 clean records: 580 dealer listings and six
-separately classified Makita company/distribution locations. The source
-coverage is partial; no unverified company-country pair is treated as having
-zero dealers. Bosch Australia's 131 records are a Sydney-area sample, while
-Makita South Korea's 320 entries match that public directory's declared total.
+The client-facing application is implemented over the preserved SQLite
+database; the active priority is extraction. Run 1 remains unchanged at 586
+clean records, Run 2 at 947, and the latest completed Run 3 contains 1,137
+clean records: 989 dealer/distributor records, 142 Makita Thailand authorized
+service points, and six separately classified company locations. Run 3 added
+189 Bosch Professional Nigeria locator records and one Hilti authorized
+importer/distributor profile. The Bosch Nigeria sample comes from 38
+overlapping 100 km place searches; the locator exposes no national total or
+pagination and is not a country-wide census.
+
+Eight company-country pairs have dealer/distributor records; 72 pairs still
+have no verified dealer/distributor records. The source coverage remains
+partial, and no unknown pair is treated as having zero dealers. Bosch
+Australia's 131 records are a Sydney-area sample, while Makita South Korea's
+320 entries match that public directory's declared total. See
+`reports/nigeria_discrepancy_report.md` for the Nigerian scrape discrepancy,
+verified sources and limitations.
 
 The application reads completed runs without writing to the database and
 supports run selection so future extraction runs can be added without
 overwriting Run 1. Its dashboard and comparisons identify source limitations;
-the interface does not claim complete national dealer inventories.
+the interface does not claim complete national dealer inventories. Future
+client-facing updates should prioritize dealer/distributor comparisons by
+country, keep service centres and company-owned locations separate, and
+explain partial or unknown coverage in plain language.
 
 ## Project documentation
 

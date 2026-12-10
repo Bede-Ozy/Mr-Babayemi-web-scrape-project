@@ -84,3 +84,34 @@
   production build, FastAPI route smoke checks, SQLite path/read-only checks,
   and Vercel JSON syntax. Preview verification remains pending; the local
   interpreter was Python 3.15.2 rather than the pinned 3.14.
+- Started extraction Run 2 without modifying Run 1. Re-collected all previously
+  supported listings and added 219 Makita Philippines dealer records from all
+  official sitemap detail pages, plus 142 Makita Thailand Authorized Service
+  Point records from all 77 province pages. Thai coordinates were copied from
+  official map links; service-point ownership remains unverified.
+- Run 2 contains 947 clean records (799 dealer/listed distributor records,
+  142 service points and six company/distribution locations) across 80
+  coverage rows. Six country pairs have dealer records; 74 have no verified
+  dealer records. The latest status is completed with gaps.
+- All 331 source requests succeeded. Validation found two missing-address
+  warnings in the Philippines listings; no duplicate clean records, invalid
+  coordinates, source errors or SQLite integrity/foreign-key errors were
+  found. All exports and source coverage documentation were refreshed.
+- Started a fresh Run 3, preserving Runs 1 and 2, and re-collected all
+  previously supported sources. Investigated Nigeria: Run 2 had no Nigerian
+  requests because that pair was not attempted; no earlier ~30-record scrape
+  was recoverable from project evidence.
+- Added 189 Bosch Professional Nigeria `regular_dealer` records from 38
+  official locator searches and one separately classified Hilti authorized
+  importer/distributor profile. Bosch results were deduplicated by source ID;
+  the locator has no national total or pagination and returned some hits
+  beyond the selected 100 km radius.
+- Run 3 completed with 1,137 clean records and 80 coverage rows: 989
+  dealer/distributor records, 142 service points and six company locations.
+  Eight pairs now have dealer/distributor records; 72 do not. All 370 source
+  requests succeeded. Three warnings remain: two missing Makita Philippines
+  addresses and the Bosch locator's beyond-radius results.
+- Fixed source-country validation to normalize Nigeria's API code `NG` without
+  overwriting the original value. All 20 Python tests pass; SQLite integrity
+  and foreign-key checks pass. Updated the Nigeria discrepancy report,
+  reconnaissance findings, coverage matrix, handoff and client UI direction.

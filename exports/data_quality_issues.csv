@@ -1,1 +1,4 @@
 ﻿severity,issue_code,company_source,country,record_id,details
+warning,locator_results_outside_requested_radius,Bosch Professional,Nigeria,,The locator returned 159 results with a reported distance greater than the selected 100000 m radius; the response distance and originating search are preserved in raw evidence.
+warning,missing_address,Makita,Philippines,b03701339be6914a9f7d659ebe4e64837e301d6a7edc063851d44888db1fe0a4,Source listing has no usable address; record retained with NULL.
+warning,missing_address,Makita,Philippines,ba423b6ed03baa2b2e5f6cdf57412d5532761f3fb2ce5893d5f63c8f3b3a79ae,Source listing has no usable address; record retained with NULL.

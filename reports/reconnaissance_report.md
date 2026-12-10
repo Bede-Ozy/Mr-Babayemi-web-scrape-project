@@ -23,8 +23,8 @@ directory or result was not verified.
 
 | Company | Verified evidence | Unresolved |
 |---|---|---|
-| Bosch Professional | The official global selector links entry pages for all 20 markets. Australia returned 131 Sydney results with a Google map and radius filters; Singapore and Hong Kong expose dealer tables; Japan, Indonesia, South Africa, Hong Kong and Nigeria have local map/search pages. | Hong Kong, Indonesia, South Africa and Nigeria locators raise `TypeError` (`null.toString()`) before usable results. Japan's Tokyo query returned no match. Fourteen local locator workflows remain untested. Australia pagination and richer profiles are unresolved. |
-| Hilti | The official global selector links all 20 localized country sites. Country homepage/navigation reviews were completed or attempted; Singapore navigation/footer inspection found company/contact links but no dealer/store locator link. | No independent dealer records were verified. Homepage-level research cannot establish that no directory exists, nor classify physical locations as company-owned. |
+| Bosch Professional | The official global selector links entry pages for all 20 markets. Australia returned 131 Sydney results with a Google map and radius filters; Singapore and Hong Kong expose dealer tables. Follow-up Nigeria searches successfully used the public locator request after selecting an autocomplete result. | Nigeria results are a partial overlapping city-radius sample: the endpoint has no national total or pagination and returns some records beyond the selected radius. Hong Kong, Indonesia and South Africa locators raise `TypeError` (`null.toString()`) before usable results. Japan's Tokyo query returned no match. Fourteen local locator workflows remain untested. |
+| Hilti | The official global selector links all 20 localized country sites. The official Nigeria profile confirms Anker Support Services Ltd. as an authorized importer/distributor and describes a Lagos showroom. | This is one distributor profile, not a nationwide directory. The profile lacks a full street number and contact/GPS fields; other country homepage/navigation evidence remains limited. |
 | Makita | The official selector maps all 20 markets to country or regional sites. Makita Singapore Pte Ltd is identified as a wholly owned subsidiary and wholesaler/distributor. The Japan page lists 21 branches and 129 sales offices. Korea separates `직영서비스센터` (direct-operated service centres) from `공식서비스센터` (official service centres). Kazakhstan and Indonesia pages name local entities and provide contacts. | No independent dealer directory was verified during the reconnaissance review. Subsequent extraction verified the official Singapore dealer finder and South Korea dealer directory; remaining country coverage and ownership/business roles noted in the matrix remain unresolved. |
 | Milwaukee Tool | The Asia homepage was visible through ordinary public browsing and mentions authorized distributors generally; it links a service-centre finder. | The service-centre page returned 403 through public retrieval and browser navigation timed out. No bypass was attempted. Country-specific coverage for all target markets remains unverified. |
 
@@ -66,6 +66,18 @@ directory or result was not verified.
 - Bosch Hong Kong's official Traditional Chinese dealer page displayed dealer
   names, addresses, phone numbers and fax numbers. No map, filters, profiles
   or pagination were visible in the table.
+- Bosch Nigeria's official locator returned `regular_dealer` records through a
+  public page-triggered POST after a valid place-autocomplete suggestion was
+  selected. Search-result dealer IDs, business addresses, contact fields and
+  source coordinates are retained; overlapping query results are deduplicated
+  by source ID. Searches cover the 36 state capitals, FCT and the Lagos
+  metropolitan centre, but the locator publishes no national total or
+  pagination.
+- Hilti's official Nigeria distributor profile names Anker Support Services
+  Ltd. as an authorized importer/distributor since 2016 and describes its
+  showroom on Adeola Odeku Street, Victoria Island, Lagos. It does not list a
+  street number, phone, email or GPS coordinates, and does not enumerate
+  physical sites in other cities.
 - No independent dealer records were verified for Hilti or Milwaukee during
   reconnaissance, nor for the remaining untested Bosch markets. This is not
   evidence that any of those markets has zero dealers.
@@ -99,9 +111,15 @@ the existence of additional directories.
 ## Locator behavior and network discovery
 
 - **Bosch Nigeria:** The official page visibly exposes Dealer and Service
-  Center tabs, a location field and a Google map. A JavaScript
-  `TypeError` (`null.toString()`) occurred; a Lagos search returned no dealer
-  results. No result profiles, filter behavior or pagination were observed.
+  Center tabs, a location field and a Google map. Its startup JavaScript
+  raises `TypeError` (`null.toString()`), but a valid selected Google Places
+  suggestion enables the page-triggered public `POST
+  https://www.bosch-professional.com/ng/en/dealers/dealers`. A selected Lagos
+  query returned 75 records at 20 km and 91 at 100 km. Searches from 38 place
+  centres (the 36 state capitals, FCT and Lagos metropolitan centre) were
+  used for the follow-up sample. The response has no national total or
+  pagination; some returned distances exceed 100 km. The earlier failed
+  search did not establish that the locator had no records.
 - **Bosch Indonesia and South Africa:** Each official local page links to a
   map-based Dealer Search with separate Dealer and Service Center tabs. Both
   pages raise `TypeError` (`null.toString()`) on initialization, before
@@ -128,10 +146,10 @@ the existence of additional directories.
   so dealer results were not verified.
 - **Bosch network traffic:** Ordinary locator use showed Google Maps traffic,
   including `gen_204` and `GetViewportInfo`. These are map-related requests,
-  not dealer-data endpoints. A page-triggered Bosch Australia XHR/fetch
-  response is documented in `api_discovery.md`.
-- **Hilti:** No public dealer-data endpoint or dealer profile schema was
-  confirmed.
+  not dealer-data endpoints. Page-triggered public endpoints for Australia
+  and Nigeria are documented in `api_discovery.md`.
+- **Hilti:** No public dealer-data endpoint was confirmed. The official
+  Nigeria distributor profile is a static article, not a dealer-search API.
 - **Makita South Korea:** Subsequent normal UI pagination exposed a public
   dealer-list JSON request; the verified endpoint, fields, page count and
   extraction scope are documented in `api_discovery.md`.
@@ -148,9 +166,10 @@ field completeness are documented separately; the project record schema is
 
 ## Access limitations and boundaries
 
-- Runtime errors in the Bosch Indonesia, South Africa and Nigeria locators
-  prevented confirmation of records. Fifteen Bosch local locator workflows
-  remain untested. Australia's
+- Runtime errors in the Bosch Indonesia and South Africa locators prevented
+  confirmation of records. The Bosch Nigeria startup error was reproduced,
+  but valid autocomplete selection allowed searches; its national coverage is
+  still unverified. Fourteen Bosch local locator workflows remain untested. Australia's
   pagination/richer profile behavior and Japan's usable search results remain
   unresolved.
 - Several Makita destinations returned HTTP 403 or transport-level failures;
@@ -169,3 +188,46 @@ accessibility gaps, so Phase 1 remains **in progress** and is not claimed
 complete. At the user's direction, extraction began using the available
 evidence; see `extraction_report.md`, `PROJECT_STATUS.md` and `HANDOFF.md` for
 the current extraction status and remaining work.
+
+## Extraction follow-up (2026-12-10)
+
+Run 2 added 219 Makita Philippines dealer listings from all 219 official
+location-sitemap detail pages. Two records lack a published address and keep
+that field NULL. It also collected 142 Makita Thailand Authorized Service
+Point locations from all 77 province selector pages. Coordinates came from
+official map links; ownership is unverified, so these service locations are
+not counted as dealers. All 331 recorded Run 2 source requests succeeded.
+These results do not complete Phase 1 reconnaissance or establish
+country-wide totals; the 80-pair matrix and extraction report preserve
+remaining gaps.
+
+## Nigeria discrepancy follow-up (2026-12-10)
+
+Run 2 has no Nigeria clean records, raw observations or source requests; the
+pair was not attempted. The client-reported earlier scrape of approximately
+30 records was not found in the reviewed project files, reports, logs,
+database or available history, so a record-by-record comparison was not
+possible.
+
+Follow-up use of Bosch's official Nigeria locator confirmed that the startup
+JavaScript error is not a complete access failure: selecting a valid
+Google Places suggestion enables its public dealer request. Run 3 searched
+38 centres at 100 km (the 36 state capitals, FCT and a Lagos metropolitan
+centre), received 680 result hits, deduplicated 491 repeated source-ID hits,
+and retained 189 distinct Bosch-listed regular-dealer records. The API has
+no observed national total or pagination and returned some hits beyond the
+selected radius. The records are therefore a partial sample, not a national
+count.
+
+Hilti's official profile confirms Anker Support Services Ltd. as an authorized
+importer/distributor and describes a Lagos showroom. This is one distributor
+profile, not a national outlet list. Bosch separately lists MDS Logistics Ltd.
+as a service centre; it is not included in the dealer count, and its ownership
+relationship to Bosch is unverified. No Nigeria dealer listing was verified
+for Makita or Milwaukee. Their source limitations are recorded in the matrix
+and in `nigeria_discrepancy_report.md`.
+
+The client-facing application remains out of scope for this extraction
+milestone. Future screens should prioritize dealer/distributor comparisons
+by country, keep service centres separate, and explain partial or unknown
+coverage in plain language.

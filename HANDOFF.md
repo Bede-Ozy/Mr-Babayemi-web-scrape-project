@@ -2,14 +2,14 @@
 
 ## Exact milestone status
 
-The user authorized application development using the existing dataset before
-all extraction pairs are covered. The application is implemented and validated.
-Phase 1 reconnaissance and Phase 2 extraction coverage remain incomplete.
-Extraction Run 1 remains completed with gaps: 586 clean records (580 dealer
-listings and six Makita company/distribution locations). There is one
-company-locations-only country pair, five country pairs with dealer records,
-and 74 pairs without extracted dealer records. Absence of records is not a
-zero-dealer finding.
+The user has now prioritized dealer extraction. The application remains
+implemented, but extraction is the active phase. Phase 1 reconnaissance and
+Phase 2 coverage remain incomplete. Run 1 is preserved at 586 clean records,
+Run 2 at 947, and Run 3 is the latest completed run with 1,137 clean records
+and 80 coverage rows. Eight company-country pairs have dealer/distributor
+records; Thailand has service locations only and Japan has company locations
+only. There are 72 pairs without verified dealer/distributor records. Absence
+of records is not a zero-dealer finding.
 
 ## Application
 
@@ -27,7 +27,7 @@ zero-dealer finding.
   coverage matrix. No external tile service or geocoding is used.
 - Run 1 database and raw records were not modified by the application; API
   connections use SQLite read-only mode.
-- Validation completed: 14 Python tests, TypeScript typecheck, Vite production
+- Validation completed: 21 Python tests, TypeScript typecheck, Vite production
   build, and HTTP smoke tests for `/`, `/stories`, and `/api/overview`.
 - GitHub `origin` is `https://github.com/Bede-Ozy/Mr-Babayemi-web-scrape-project.git`;
   `main` was pushed and tracks `origin/main`.
@@ -40,17 +40,18 @@ zero-dealer finding.
 - The backend reads the bundled SQLite snapshot in read-only mode. Vercel
   function storage is not persistent; future dataset updates must be included
   in a redeployment unless a persistent database is separately approved.
-- Local readiness checks passed: 14 Python tests, frontend typecheck and
+- Prior local readiness checks passed: 14 Python tests, frontend typecheck and
   production build, Vercel JSON syntax, `/api/health` and `/api/overview`
-  returned HTTP 200, and a direct SQLite probe confirmed the configured file
-  resolves, returns 586 clean records, and rejects writes.
+  returned HTTP 200, and the API's read-only database probe returned the
+  then-current 586 records and rejected writes. Run 3 now contains 1,137
+  records and the full 80-pair coverage snapshot; the current 20-test Python
+  suite passes against the completed database.
 - `.python-version` pins 3.14, supported by current Vercel documentation. The
   available local interpreter was 3.15.2, so the pinned runtime was not tested
   locally. The Vercel CLI is unavailable; bundle inclusion and platform
-  routing still need preview verification. The local changes remain
-  uncommitted and are not present in the current GitHub commit.
+  routing still need preview verification.
 - `README.md` documents the Services configuration and smoke-test checklist.
-  No Vercel deployment or GitHub push has been performed.
+  No Vercel deployment has been performed.
 
 ## Research completed in this continuation
 
@@ -88,12 +89,14 @@ zero-dealer finding.
   subsidiary. The Japan site lists 21 branches and 129 sales offices. The
   Korean service page explicitly distinguishes `직영서비스센터` (direct-operated
   service centres) from `공식서비스센터` (official service centres).
-  Extraction subsequently verified an official Singapore dealer finder
-  (45 visible listings), recorded Makita Singapore's owned distributor as a
-  separate company-location record, and extracted a South Korea dealer
-  directory (320 listings over 27 pages). Kazakhstan and Indonesia routes
-  name local entities and give contact details, but their ownership and
-  business type are unverified.
+  Run 2 extracted 219 Philippines dealer listings from all detail pages in
+  the official location sitemap, plus 142 Thailand Authorized Service Point
+  locations from all 77 province selector pages. Thailand service-point
+  coordinates came from official map links; ownership is not established.
+  Singapore's 45 dealer listings and separate owned distributor and Korea's
+  320 dealer entries over 27 pages were also re-collected. Kazakhstan and
+  Indonesia routes name local entities and give contact details, but their
+  ownership and business type are unverified.
 - **Milwaukee Tool:** The Asia homepage was partly visible in ordinary public
   browsing and refers generally to authorized distributors. Its service-centre
   page returned 403 and browser navigation timed out. No access restriction
@@ -105,8 +108,9 @@ zero-dealer finding.
 - `reports/reconnaissance_report.md` — cross-company findings and evidence.
 - `reports/country_availability_matrix.csv` — 80 unique company-country pairs,
   official URLs, evidence and research-status/limitation fields.
-- `reports/api_discovery.md` — one public Bosch Australia locator request
-  and the UI-observed Makita South Korea public JSON listing request.
+- `reports/api_discovery.md` — verified Bosch Australia and Nigeria and Makita
+  Korea public listing requests, plus the Philippines sitemap and Thailand
+  locator.
 - `reports/extraction_strategy.md` — extraction methods and operating rules.
 - `reports/reconnaissance_limitations.md` — access and evidence gaps.
 - `config/target_countries.json` — canonical country scope.
@@ -120,18 +124,54 @@ zero-dealer finding.
 - `exports/` — cleaned CSVs, coverage/limitations CSVs and consolidated XLSX.
 - `reports/extraction_report.md`, `logs/extraction.log` — measured quality,
   coverage and execution history.
+- `reports/nigeria_discrepancy_report.md` — client-oriented findings on the
+  earlier Nigerian scrape claim, current Bosch/Hilti records and limitations.
 
 ## Exact extraction coverage and remaining work
 
-The extracted dealer counts are Bosch Professional 215 (Australia 131,
-Singapore 60, Hong Kong 24) and Makita 365 (Singapore 45, South Korea 320).
-Makita also has one separately classified Singapore company-owned distributor
-and five Japan company-network locations, bringing its total to 371. Hilti
-and Milwaukee have no extracted records in this run. The report lists 51
-pairs not extracted, 23 with prior access limitations and one
-company-locations-only pair. Bosch Australia is a local-radius sample; only
-Makita South Korea's directory total was authoritatively reconciled to
-pagination.
+Run 3 contains **1,137 clean records**: 989 dealer/distributor records, 142
+Thailand authorized service points, and six separately classified company
+locations. Bosch Professional has 404 site-listed records, including 189 new
+Nigeria records; Hilti has one Nigeria authorized importer/distributor
+profile; Makita has 732 records; Milwaukee has none extracted. Run 1 remains
+586 and Run 2 remains 947.
+
+Run 3 re-collected the previously supported sources and added Bosch Nigeria
+and Hilti Nigeria. Bosch's locator returned 680 hits across 38 place searches;
+491 overlapping source IDs were deduplicated to 189 unique records. The API
+has no national total or pagination and 159 hits reported distances beyond
+the requested 100 km radius. Hilti's Anker Support Services Ltd. profile is
+one distributor, not a count of independent dealer outlets. Neither result
+establishes national coverage.
+
+All 370 Run 3 source requests succeeded. Quality checks found zero errors,
+zero duplicate clean records and three warnings: two Makita Philippines
+records with missing addresses and one warning about Bosch results reported
+beyond its search radius. SQLite `integrity_check` returned `ok`, and
+`foreign_key_check` found no violations. All 21 Python tests pass.
+
+All 80 pairs have explicit statuses: six source listings, three partial
+locator samples, one company-locations-only pair, 48 not extracted, and 22
+prior access limitations. Eight pairs have dealer/distributor records; 72
+still have no verified dealer/distributor records. Thailand remains
+service-only and Japan company-locations-only. The latest export and database
+are the authoritative Run 3 snapshot.
+
+## Next extraction batch
+
+Continue from Run 3 without overwriting Runs 1–3. Prioritize verified public
+sources in unprocessed Bosch Professional countries, then Hilti and Milwaukee.
+Keep inaccessible sources and unverified markets explicitly unknown; do not
+retry known restrictions by bypassing controls. Re-collect supported sources
+in a fresh Run 4 so the API can select a complete latest-run snapshot.
+
+## Client-facing frontend direction
+
+The user clarified that future frontend updates should centre on dealer and
+distributor information for Bosch versus competitors by country. Keep service
+centres and company-owned locations out of dealer counts, and explain partial,
+unverified or inaccessible coverage in plain language. Do not start frontend
+redesign work during the current extraction priority.
 
 Continue from this saved state:
 
@@ -144,22 +184,22 @@ Continue from this saved state:
    FastAPI serves `frontend/dist` when the production bundle exists.
 4. Run `python -m unittest discover -s tests -v` and
    `npm --prefix frontend run typecheck`; rebuild after frontend changes.
-5. When future extraction is authorized, preserve existing runs and check the
-   UI with a multi-run database. The API only exposes completed runs and will
-   select the latest completed run by default.
+5. Continue extraction in a fresh run, re-collecting existing supported
+   sources so every completed run remains a full snapshot. Preserve Runs 1–3;
+   the API selects the latest completed run by default.
 
 For a failed source within an existing run, use the supported targeted retry
 form, for example:
 
 ```powershell
-python scripts\extract_dealers.py --resume-run 1 --only "Bosch Professional|Hong Kong"
+python scripts\extract_dealers.py --resume-run 2 --only "Bosch Professional|Hong Kong"
 ```
 
 To refresh CSV/XLSX and reports from the stored run after documentation
 metadata changes, without network requests:
 
 ```powershell
-python scripts\extract_dealers.py --resume-run 1 --refresh-exports
+python scripts\extract_dealers.py --resume-run 2 --refresh-exports
 ```
 
 ## Environment and validation

@@ -32,6 +32,35 @@ class DealerApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(data["coverage_pair_count"], 80)
         self.assertNotIn("Hilti", data["dealer_records_by_company"])
 
+    async def test_latest_run_exposes_verified_nigeria_channel_records(self) -> None:
+        overview = await self.client.get("/api/overview")
+        self.assertEqual(overview.status_code, 200)
+        self.assertEqual(overview.json()["record_count"], 1137)
+        self.assertEqual(overview.json()["dealer_record_count"], 989)
+        self.assertEqual(overview.json()["coverage_pair_count"], 80)
+
+        bosch = await self.client.get(
+            "/api/records",
+            params={
+                "company": "Bosch Professional",
+                "country": "Nigeria",
+                "business_type": "site_listed_dealer",
+            },
+        )
+        self.assertEqual(bosch.status_code, 200)
+        self.assertEqual(bosch.json()["total"], 189)
+
+        hilti = await self.client.get(
+            "/api/records",
+            params={
+                "company": "Hilti",
+                "country": "Nigeria",
+                "business_type": "distributor",
+            },
+        )
+        self.assertEqual(hilti.status_code, 200)
+        self.assertEqual(hilti.json()["total"], 1)
+
     async def test_filters_and_search_are_parameterized_and_paginated(self) -> None:
         response = await self.client.get(
             "/api/records",

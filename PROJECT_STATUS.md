@@ -1,11 +1,10 @@
 # Project Status
 
 **Last updated:** 2026-12-10
-**Current phase:** Phase 3 — client-facing application (implemented; validation complete)
+**Current phase:** Phase 2 — extraction (Run 3 completed with gaps; application remains implemented)
 
-The user explicitly authorized application development before extraction
-coverage is complete. Phase 1 remains incomplete; the application presents
-unverified company-country pairs as unknown and does not infer zero dealers.
+The user has prioritized full dealer extraction. Phase 1 remains incomplete;
+unverified company-country pairs remain unknown, not zero-dealer findings.
 
 ## Application milestone
 
@@ -31,9 +30,9 @@ unverified company-country pairs as unknown and does not infer zero dealers.
   downloads, database read-only behavior, and original extraction helper
   tests); frontend TypeScript check and production build pass; production-mode
   home, story route, and API smoke tests return HTTP 200.
-- Current Run 1 remains 586 clean records (580 dealer listings and six company
-  locations), 80 coverage rows, 173 valid coordinate pairs, with incomplete
-  source coverage. No new extraction was performed.
+- Run 1 remains preserved at 586 clean records. Run 3 is now the latest
+  completed run, with 1,137 clean records and 80 coverage rows; see the
+  extraction milestone below.
 - Prepared a Vercel Services configuration with public `frontend` and
   `backend` services. The frontend is rooted at `frontend/`; the FastAPI
   service is rooted at `.` because the entrypoint, requirements and SQLite
@@ -42,7 +41,7 @@ unverified company-country pairs as unknown and does not infer zero dealers.
 - The frontend uses same-origin `/api/...` requests; no production API URL,
   environment variable or service binding is required. The existing SQLite
   snapshot is included in the backend bundle and remains read-only. Vercel
-  deployment and GitHub push have not been performed.
+  deployment has not been performed.
 - Deployment-readiness checks passed locally: 14 Python tests, frontend
   typecheck and production build, JSON parsing, and FastAPI `/api/health` and
   `/api/overview` smoke requests (HTTP 200). The configured database path
@@ -52,7 +51,7 @@ unverified company-country pairs as unknown and does not infer zero dealers.
   the available local interpreter was Python 3.15.2, so the exact pinned
   interpreter was not tested locally. Vercel's CLI is not installed, and only
   a Vercel preview can verify the deployed function bundle and platform
-  routing. The reviewed changes remain local and uncommitted.
+  routing. The GitHub push for the current extraction milestone is pending.
 
 ## Extraction run 1
 
@@ -89,14 +88,92 @@ unverified company-country pairs as unknown and does not infer zero dealers.
   `reports/extraction_report.md` and `logs/extraction.log`. The run status is
   `completed_with_gaps`; the dataset is not a complete country-wide inventory.
 
+## Extraction run 2 — 2026-12-10
+
+- **Run 1 preserved:** Run 1 still contains 586 clean records. Run 2 is
+  completed with gaps and contains **947 clean records**: 799 dealer/listed
+  distributor records, 142 Makita authorized service-point records, and six
+  separately classified company/distribution locations.
+- **New dealer data:** Makita Philippines added 219 official dealer listings
+  from all 219 location detail pages in its public sitemap. Two records lack
+  a published address and retain NULL; no phone, email or GPS was invented.
+- **New service data:** Makita Thailand added 142 Authorized Service Point
+  records after retrieving all 77 province selector pages. Every coordinate
+  came from its official store-map link; all 142 records include coordinates
+  and phone numbers, and 118 include email. Ownership remains unverified, so
+  these are not counted as dealers.
+- The run re-collected existing supported sources: Bosch Australia (131
+  Sydney-area sample), Bosch Singapore (60), Bosch Hong Kong (24), Makita
+  Singapore (45 dealers plus one owned distributor), Makita Japan (five
+  company locations), and Makita South Korea (320 across 27 pages).
+- **Dealer coverage:** six company-country pairs have dealer/distributor
+  records. Thailand has service locations only; Japan has company locations
+  only. **74 pairs still have no verified dealer records.** Coverage status
+  across all 80 pairs: six source listings, one partial locator sample, one
+  company-locations-only pair, 49 not extracted and 23 with prior access
+  limitations.
+- Run 2 recorded 331 successful public-source requests and no request errors.
+  The existing 23 access limitations remain unresolved; the full matrix and
+  source-specific limitations are preserved in the coverage exports.
+- Quality checks: 947 clean records; no duplicate clean records, missing
+  names or source URLs, out-of-range coordinates, or SQLite integrity/
+  foreign-key errors. Two warnings identify the missing Philippines
+  addresses. Missing contact and GPS fields remain NULL.
+- Validation completed: all 16 Python tests pass. A latest-run API smoke test
+  returned Run 2 with 947 records, 799 dealer records and all 80 coverage
+  pairs; run history retained Runs 2 and 1. SQLite `integrity_check` returned
+  `ok` and `foreign_key_check` returned no violations.
+- Outputs refreshed from the database: `exports/dealer_records.csv`,
+  `exports/coverage.csv`, `exports/unavailable_combinations.csv`,
+  `exports/data_quality_issues.csv`, `exports/dealer_intelligence.xlsx`,
+  `reports/extraction_report.md`, and `logs/extraction.log`.
+
+## Extraction run 3 — 2026-12-10
+
+- **Run 1 and Run 2 preserved.** Run 3 is completed with gaps and contains
+  **1,137 clean records**: 989 dealer/distributor records, 142 Makita
+  authorized service points, and six separately classified company locations.
+- **Nigeria added 190 records:** 189 Bosch Professional locator entries
+  classified as site-listed regular dealers, plus one Hilti authorized
+  importer/distributor profile for Anker Support Services Ltd. The distributor
+  is not an independent dealer outlet count.
+- Bosch's public locator was searched from 38 place-autocomplete centres at
+  100 km: the 36 state capitals, FCT and Lagos metropolitan centre. The 680
+  returned hits included 491 overlapping source IDs and were deduplicated to
+  189 records. The locator exposes no nationwide total or pagination and 159
+  hits reported distances beyond the selected radius; country-wide coverage
+  remains unverified.
+- **Dealer/distributor coverage:** eight of 80 pairs now have verified
+  records; 72 pairs still have no verified dealer/distributor records. Run 3
+  coverage statuses are six source listings, three partial samples, one
+  company-locations-only pair, 48 not extracted, and 22 prior access
+  limitations. Thailand remains service-only; Japan remains company-
+  locations-only.
+- All 370 recorded Run 3 requests succeeded. Nigeria Makita and Milwaukee
+  sources did not yield verified dealer listings; the Makita regional route
+  failed at transport level, while no Nigeria-specific Milwaukee directory
+  was verified. No access restriction was bypassed.
+- Quality checks: 1,137 records; zero quality errors, zero duplicate clean
+  records and three warnings (two missing Philippines addresses and one
+  Bosch locator result-distance limitation). Nigeria's 189 Bosch records all
+  have source IDs, addresses and Bosch-provided coordinates; 188 lack phone
+  numbers and 117 lack email. Hilti's profile omits phone, email and GPS.
+- Validation completed: all 21 Python tests pass; SQLite `integrity_check`
+  returned `ok`, and `foreign_key_check` found no violations. Run 1 remains
+  at 586 records and Run 2 at 947.
+- Outputs refreshed from Run 3: database, CSV/XLSX exports, coverage,
+  extraction report and logs. See `reports/nigeria_discrepancy_report.md`
+  for the discrepancy findings and source-specific limitations.
+
 ## Phase 1 reconnaissance carried forward
 
 - Re-inspected the existing project state and continued from prior research.
 - Confirmed the Bosch Professional global country selector links official
   entry pages for all 20 target markets. The URLs are recorded in the matrix.
-- Tested the official Bosch Nigeria Dealer Search. Dealer and Service Center
-  tabs, search field and map are visible, but a runtime error prevented usable
-  dealer results; profiles, filters and pagination remain unverified.
+- Initially tested the official Bosch Nigeria Dealer Search; its startup
+  runtime error and unselected place query did not show results. Follow-up
+  selection of a valid autocomplete suggestion enabled the official public
+  dealer request and the Run 3 partial extraction.
 - Tested Bosch's official Australia locator: a Sydney search showed 131 dealer
   results, a map, result cards and a 5/25/50/100 km radius filter. The public
   request and its JSON response shape are documented in the API report.
@@ -131,6 +208,9 @@ unverified company-country pairs as unknown and does not infer zero dealers.
   not established.
 - Bosch Nigeria's footer lists a Bosch Service Centre at MDS Logistics Ltd in
   Ikeja, but the operator's ownership relationship to Bosch is unverified.
+- Hilti's official Nigeria profile identifies Anker Support Services Ltd. as
+  an authorized importer/distributor and describes a Lagos showroom; it is
+  not a national outlet directory.
 - Bosch Australia's page-triggered public dealer-data request was verified;
   pagination, nested response schema and country-wide completeness remain
   unverified.
@@ -138,9 +218,11 @@ unverified company-country pairs as unknown and does not infer zero dealers.
 ## Still unresolved
 
 - Bosch's local locator behavior in 14 remaining markets, plus a successful
-  Japanese location query, full profile behavior and pagination.
+  Japanese location query and full profile behavior. Nigeria pagination and
+  national total are not exposed.
 - Independent dealer/distributor directory coverage for Hilti and the other
-  unextracted Makita markets.
+  unextracted Makita markets; only Makita Philippines and Thailand were
+  added in Run 2.
 - Ownership/business-type classification for Makita's named Kazakhstan and
   Indonesia entities and Korean official-service-centre entries.
 - Milwaukee country-specific official sources and dealer/service records.
@@ -148,30 +230,36 @@ unverified company-country pairs as unknown and does not infer zero dealers.
 
 ## Known limitations
 
-- Bosch Hong Kong, Indonesia, South Africa and Nigeria locators raised
-  `TypeError` (`null.toString()`) before usable results; searching Lagos
-  yielded no dealer results. Australia's public locator request was verified;
+- Bosch Hong Kong, Indonesia and South Africa locators raised `TypeError`
+  (`null.toString()`) before usable results. The Nigeria locator has a startup
+  error but works after selecting a valid autocomplete suggestion; its
+  38-centre sample is partial. Australia's public locator request was verified;
   Google Maps traffic is not Bosch dealer-data traffic.
 - Several Makita pages were blocked with HTTP 403 or failed at transport
   level. Exact destinations and outcomes are recorded in the matrix and
   limitations report.
 - Milwaukee's service-centre page returned 403 and browser navigation timed
   out. No restriction was bypassed.
+- Runs 2 and 3 had no failed requests among 331 and 370 requests,
+  respectively. The 22 remaining Run 3 prior access-limitation statuses
+  remain open; no restrictions were bypassed.
 - No country is marked as having zero dealers solely because a directory was
   not found.
 
 ## Next recommended work
 
-1. After approval to make the local changes available to Vercel, create a
-   preview from the repository root using the two services in `vercel.json`.
-   Confirm the SPA deep links, API routes, and CSV/XLSX/SQLite downloads work
-   before production deployment. The current GitHub commit does not contain
-   the uncommitted Services configuration.
-2. Before public deployment, review the login-free exposure and configure
-   appropriate host/origin policy, HTTPS and deployment resource limits. The
-   bundled SQLite is a read-only snapshot, not persistent write storage.
-3. When later extraction runs are authorized, preserve Run 1, append a new
-   completed run, and verify that the run selector, totals, coverage and
-   filtered exports use the selected run.
-4. Keep source scope and market-level uncertainty visible; do not present the
-   current partial data as a complete national or competitive inventory.
+1. Continue extraction in a fresh Run 4, prioritizing unprocessed Bosch
+   Professional countries, then verified Hilti and Milwaukee country sources.
+   Re-collect existing supported listings so the latest run remains a full
+   snapshot; keep Runs 1–3 intact.
+2. Resolve known public-source limitations only through normal access. Record
+   a clear reason and move on when a source is blocked, fails or has no
+   verified listing; never infer zero dealers.
+3. Keep source scope, missing fields and market-level uncertainty visible; do
+   not present this partial coverage as a complete national inventory.
+4. For future client-facing UI updates, focus on dealer/distributor
+   comparisons by country, keep service centres separate, and explain unknown
+   or partial coverage in plain language. Do not start a frontend redesign
+   during extraction.
+5. After extraction, verify the multi-run API/deployment behavior and perform
+   Vercel preview checks before any public deployment.
