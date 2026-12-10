@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import {
   Link,
-  NavLink,
   Route,
   Routes,
   useLocation,
@@ -27,7 +26,6 @@ import type {
   CoveragePair,
   DealerRecord,
   Quality,
-  Run,
 } from "./types";
 
 const companyNames = [
@@ -124,43 +122,20 @@ function statusLabel(status: string) {
 }
 
 function SiteHeader({
-  runs,
   runId,
-  onRunChange,
 }: {
-  runs: Run[];
   runId: number;
-  onRunChange: (runId: number) => void;
 }) {
   return (
     <div className="site-header">
       <Link to="/" className="wordmark" aria-label="Dealer Intelligence home">
         <span className="wordmark-mark">DI</span>
         <span>
-          <strong>Dealer Intelligence</strong>
-          <small>Market evidence, clearly scoped</small>
+          <strong>Dealer comparison</strong>
+          <small>Compare verified dealer listings by country</small>
         </span>
       </Link>
-      <nav className="primary-nav" aria-label="Main navigation">
-        <NavLink to="/" end>Overview</NavLink>
-        <NavLink to="/stories">Competitive story</NavLink>
-        <NavLink to="/data">Data centre</NavLink>
-        <NavLink to="/methodology">Methodology</NavLink>
-      </nav>
-      <label className="run-picker">
-        <span>Extraction run</span>
-        <select
-          value={runId}
-          onChange={(event) => onRunChange(Number(event.target.value))}
-          aria-label="Select extraction run"
-        >
-          {runs.map((run) => (
-            <option key={run.run_id} value={run.run_id}>
-              Run {run.run_id} · {formatDate(run.completed_at)}
-            </option>
-          ))}
-        </select>
-      </label>
+      <span className="active-run">Latest verified data · Run {runId}</span>
     </div>
   );
 }
@@ -168,9 +143,229 @@ function SiteHeader({
 function SiteFooter() {
   return (
     <footer className="site-footer">
-      <span>Dealer Intelligence · Public-source research</span>
-      <span>Login-free by design. Anyone with this URL can access the application.</span>
+      <span>Dealer listings are based on public sources and may be incomplete.</span>
+      <span>Anyone with this link can access this application.</span>
     </footer>
+  );
+}
+
+const dealerTypes = new Set([
+  "site_listed_dealer",
+  "independent_dealer",
+  "distributor",
+  "authorized_sales_partner",
+]);
+
+async function getAllDealerRecords(
+  runId: number,
+  country: string,
+  company: string,
+): Promise<DealerRecord[]> {
+  const records: DealerRecord[] = [];
+  let page = 1;
+  let total = 0;
+  do {
+    const result = await getRecords(runId, {
+      company,
+      country,
+      page,
+      page_size: 100,
+    });
+    records.push(...result.records);
+    total = result.total;
+    page += 1;
+  } while (records.length < total);
+  return records.filter((record) => dealerTypes.has(record.business_type));
+}
+
+function coverageMessage(pair: CoveragePair) {
+  if (pair.dealer_count > 0) {
+    return pair.extraction_status === "source_listing_extracted"
+      ? "Listings found in a public source; the total network may be larger."
+      : "Partial listings only; this is not a complete country count.";
+  }
+  switch (pair.extraction_status) {
+    case "not_extracted":
+      return "This market has not yet been researched.";
+    case "prior_access_limitation":
+      return "Available sources could not be verified.";
+    case "company_locations_only":
+      return "Company locations were found, but no dealer listings were verified.";
+    case "partial_locator_sample":
+      return "A partial source sample is available, but no dealer listing is verified.";
+    default:
+      return "No dealer listing is verified in this run; that does not mean none exist.";
+  }
+}
+
+function dealerTypeLabel(type: string) {
+  if (type === "site_listed_dealer") return "Dealer listing";
+  if (type === "independent_dealer") return "Independent dealer";
+  if (type === "distributor") return "Distributor";
+  if (type === "authorized_sales_partner") return "Authorised sales partner";
+  return type;
+}
+
+function DealerComparisonPage({ runId }: { runId: number }) {
+  const [country, setCountry] = useState("");
+  const [selectedCompanies, setSelectedCompanies] = useState(companyNames);
+  const coverage = useResource(() => getCoverage(runId), [runId]);
+  const selectedKey = selectedCompanies.join("|");
+  const dealerRecords = useResource(
+    async () => {
+      if (!country || selectedCompanies.length === 0) return [];
+      const groups = await Promise.all(
+        selectedCompanies.map((company) => getAllDealerRecords(runId, country, company)),
+      );
+      return groups.flat().sort((a, b) => {
+        const companyOrder =
+          companyNames.indexOf(a.company_source) - companyNames.indexOf(b.company_source);
+        return companyOrder || (a.dealer_name ?? "").localeCompare(b.dealer_name ?? "");
+      });
+    },
+    [runId, country, selectedKey],
+  );
+
+  if (coverage.loading) return <Loading label="Loading country coverage…" />;
+  if (coverage.error) return <ErrorMessage message={coverage.error} />;
+  if (!coverage.data) return null;
+
+  const pairs = coverage.data.pairs;
+  const countries = [...new Set(pairs.map((pair) => pair.country))].sort((a, b) =>
+    a.localeCompare(b),
+  );
+  const countryPairs = pairs.filter((pair) => pair.country === country);
+  const toggleCompany = (company: string) => {
+    setSelectedCompanies((current) =>
+      current.includes(company)
+        ? current.filter((item) => item !== company)
+        : companyNames.filter((item) => current.includes(item) || item === company),
+    );
+  };
+
+  return (
+    <>
+      <PageIntro
+        eyebrow="Competitive dealer comparison"
+        title="Compare dealer networks by country"
+        description="Choose a country, then select the businesses to compare their verified dealer and distributor listings."
+        aside={<span className="date-stamp">Latest completed data · Run {runId}</span>}
+      />
+
+      <section className="panel comparison-filters" aria-label="Comparison filters">
+        <label className="country-filter">
+          <span>1. Choose a country</span>
+          <select
+            value={country}
+            onChange={(event) => setCountry(event.target.value)}
+            aria-label="Filter by country"
+          >
+            <option value="">Select a country</option>
+            {countries.map((name) => <option key={name} value={name}>{name}</option>)}
+          </select>
+        </label>
+        <fieldset className="company-filter" disabled={!country}>
+          <legend>2. Choose businesses to compare</legend>
+          <div className="company-options">
+            {companyNames.map((company) => (
+              <label key={company} className="company-option">
+                <input
+                  type="checkbox"
+                  checked={selectedCompanies.includes(company)}
+                  onChange={() => toggleCompany(company)}
+                />
+                <span className={`brand-dot brand-${slug(company)}`} />
+                {company}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      </section>
+
+      {country && (
+        <section className="comparison-results" aria-live="polite">
+          <div className="comparison-counts">
+            {companyNames.map((company) => {
+              const pair = countryPairs.find((item) => item.company_source === company);
+              const isSelected = selectedCompanies.includes(company);
+              return (
+                <article
+                  className={`comparison-card${isSelected ? " comparison-card-selected" : ""}`}
+                  key={company}
+                >
+                  <span className="comparison-company">
+                    <i className={`brand-dot brand-${slug(company)}`} />
+                    {company}
+                  </span>
+                  <strong>{(pair?.dealer_count ?? 0).toLocaleString()}</strong>
+                  <span className="comparison-card-label">verified listings in {country}</span>
+                  <p>{pair ? coverageMessage(pair) : "No coverage information is available."}</p>
+                </article>
+              );
+            })}
+          </div>
+
+          <section className="panel dealer-list-panel">
+            <div className="panel-heading">
+              <div>
+                <p className="eyebrow">{country}</p>
+                <h2>Dealer and distributor listings</h2>
+              </div>
+              {dealerRecords.data && (
+                <span className="unit-label">
+                  {dealerRecords.data.length.toLocaleString()} listings shown
+                </span>
+              )}
+            </div>
+            <p className="comparison-caveat">
+              Counts reflect verified source listings, not guaranteed complete national networks.
+              Service centres and company-owned locations are excluded.
+            </p>
+            {!selectedCompanies.length ? (
+              <p className="empty-state">Select at least one business to see its listings.</p>
+            ) : dealerRecords.loading ? (
+              <Loading label={`Loading dealer listings for ${country}…`} />
+            ) : dealerRecords.error ? (
+              <ErrorMessage message={dealerRecords.error} />
+            ) : !dealerRecords.data?.length ? (
+              <p className="empty-state">
+                No verified dealer listings for the selected businesses in this country and run.
+                Coverage may be incomplete.
+              </p>
+            ) : (
+              <div className="table-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">Business</th>
+                      <th scope="col">Dealer / distributor</th>
+                      <th scope="col">Address</th>
+                      <th scope="col">Listing type</th>
+                      <th scope="col">Source</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {dealerRecords.data.map((record) => (
+                      <tr key={record.record_id}>
+                        <td>{record.company_source}</td>
+                        <td>{record.dealer_name ?? "Name not provided"}</td>
+                        <td className="address-cell">{record.address ?? "Address not provided"}</td>
+                        <td>{dealerTypeLabel(record.business_type)}</td>
+                        <td>
+                          <a href={record.source_url} target="_blank" rel="noreferrer">
+                            View source ↗
+                          </a>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+        </section>
+      )}
+    </>
   );
 }
 
@@ -836,7 +1031,6 @@ function NotFound() {
 }
 
 export default function App() {
-  const [runs, setRuns] = useState<Run[]>([]);
   const [runId, setRunId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const location = useLocation();
@@ -844,8 +1038,7 @@ export default function App() {
   useEffect(() => {
     getRuns()
       .then(({ runs: available }) => {
-        setRuns(available);
-        setRunId((current) => current ?? available[0]?.run_id ?? null);
+        setRunId(available[0]?.run_id ?? null);
       })
       .catch((reason: unknown) => {
         setError(reason instanceof Error ? reason.message : "The API could not be reached.");
@@ -863,10 +1056,11 @@ export default function App() {
 
   return (
     <div className="app-shell">
-      <SiteHeader runs={runs} runId={runId} onRunChange={setRunId} />
+      <SiteHeader runId={runId} />
       <main className="main-content">
         <Routes>
-          <Route path="/" element={<OverviewPage runId={runId} />} />
+          <Route path="/" element={<DealerComparisonPage runId={runId} />} />
+          <Route path="/overview" element={<OverviewPage runId={runId} />} />
           <Route path="/stories" element={<StoriesPage runId={runId} />} />
           <Route path="/data" element={<DataPage runId={runId} />} />
           <Route path="/methodology" element={<MethodologyPage runId={runId} />} />

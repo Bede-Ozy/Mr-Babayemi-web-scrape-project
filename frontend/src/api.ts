@@ -66,6 +66,7 @@ export type RecordFilters = {
   business_type?: string;
   search?: string;
   page?: number;
+  page_size?: number;
 };
 
 function toQuery(runId: number, filters: RecordFilters) {

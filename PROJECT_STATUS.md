@@ -1,7 +1,7 @@
 # Project Status
 
 **Last updated:** 2026-12-10
-**Current phase:** Phase 2 — extraction (Run 3 completed with gaps; application remains implemented)
+**Current phase:** Phase 2 — extraction (Run 3 completed with gaps; client-facing comparison view refocused)
 
 The user has prioritized full dealer extraction. Phase 1 remains incomplete;
 unverified company-country pairs remain unknown, not zero-dealer findings.
@@ -15,10 +15,10 @@ unverified company-country pairs remain unknown, not zero-dealer findings.
 - Added filtered and complete CSV/XLSX downloads, plus a direct download of
   the preserved SQLite database. Spreadsheet exports neutralize formula-like
   source strings without changing stored records.
-- Added a React client with separate Overview, Competitive Story, Data Centre,
-  and Methodology routes. D3 renders source-backed record comparisons, a
-  bundled basemap, and the 80-pair coverage matrix; Scrollama drives three
-  separate Bosch-vs-competitor stories.
+- The primary React view is a country-first dealer comparison: select a
+  country, select businesses, compare verified dealer/distributor counts, and
+  review names, addresses, listing types, and source links. Supporting pages
+  are no longer linked from the client-facing navigation.
 - Company locations use a separate count and map symbol from dealer records.
   Missing dealer evidence is labelled unknown/not extracted, never a zero
   network claim. Coordinates are plotted only when present and within valid
@@ -26,10 +26,13 @@ unverified company-country pairs remain unknown, not zero-dealer findings.
 - The API selects the latest completed run by default and exposes completed
   run history. Database schema and Run 1 contents are unchanged; no app endpoint
   writes to SQLite.
-- Validation: 14 Python tests pass (including filters, CSV/XLSX/SQLite
-  downloads, database read-only behavior, and original extraction helper
-  tests); frontend TypeScript check and production build pass; production-mode
-  home, story route, and API smoke tests return HTTP 200.
+- The primary frontend view is now country-first: users select a location,
+  choose businesses to compare, and see dealer/distributor counts and matching
+  names, addresses, listing types and source links. Service centres and
+  company-owned locations are excluded; incomplete coverage is stated plainly.
+- Validation: all 21 Python tests pass; the focused frontend passes its
+  TypeScript check and production build. Earlier production-mode home, story
+  route, and API smoke tests returned HTTP 200.
 - Run 1 remains preserved at 586 clean records. Run 3 is now the latest
   completed run, with 1,137 clean records and 80 coverage rows; see the
   extraction milestone below.
@@ -41,8 +44,10 @@ unverified company-country pairs remain unknown, not zero-dealer findings.
 - The frontend uses same-origin `/api/...` requests; no production API URL,
   environment variable or service binding is required. The existing SQLite
   snapshot is included in the backend bundle and remains read-only. Vercel
-  deployment has not been performed.
-- Deployment-readiness checks passed locally: 14 Python tests, frontend
+  configuration describes the current deployment setup. The user reports an
+  existing Vercel deployment since Run 1; deployment of the latest Run 3 and
+  frontend commits has not been verified.
+- Earlier deployment-readiness checks passed locally: 14 Python tests, frontend
   typecheck and production build, JSON parsing, and FastAPI `/api/health` and
   `/api/overview` smoke requests (HTTP 200). The configured database path
   exists, returned 586 clean records through a read-only connection, and
@@ -51,7 +56,8 @@ unverified company-country pairs remain unknown, not zero-dealer findings.
   the available local interpreter was Python 3.15.2, so the exact pinned
   interpreter was not tested locally. Vercel's CLI is not installed, and only
   a Vercel preview can verify the deployed function bundle and platform
-  routing. The GitHub push for the current extraction milestone is pending.
+  routing. The latest extraction and frontend commits have been pushed; verify
+  the current production deployment includes them.
 
 ## Extraction run 1
 

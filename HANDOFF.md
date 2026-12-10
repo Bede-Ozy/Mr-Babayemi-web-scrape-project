@@ -20,9 +20,10 @@ of records is not a zero-dealer finding.
 - CSV and XLSX endpoints accept the same company/country/business-type/search
   filters as the records API. SQLite download preserves the entire database,
   including raw observations and extraction history.
-- `frontend/`: React/Vite client. Routes are `/` (Overview), `/stories`
-  (three Scrollama comparisons), `/data` (search, filters, record details,
-  coverage, quality, data dictionary and downloads), and `/methodology`.
+- `frontend/`: React/Vite client. The primary `/` view filters by country and
+  business, compares verified dealer/distributor counts, and lists dealer
+  names, addresses, listing types and source links. Service and company
+  locations are excluded from dealer results.
 - D3.js is used for evidence charts, the bundled world map, and the 80-pair
   coverage matrix. No external tile service or geocoding is used.
 - Run 1 database and raw records were not modified by the application; API
@@ -31,8 +32,7 @@ of records is not a zero-dealer finding.
   build, and HTTP smoke tests for `/`, `/stories`, and `/api/overview`.
 - GitHub `origin` is `https://github.com/Bede-Ozy/Mr-Babayemi-web-scrape-project.git`;
   `main` was pushed and tracks `origin/main`.
-- Vercel Services configuration is prepared locally but has not been deployed
-  or pushed. `vercel.json` defines `frontend` (root `frontend/`) and `backend`
+- `vercel.json` defines `frontend` (root `frontend/`) and `backend`
   (root `.`), routing `/api/*` to FastAPI and other paths to the Vite SPA.
   The backend entrypoint is `main:app`; `.python-version` selects Python 3.14
   and the SQLite file is included in its function bundle. No service binding
@@ -44,14 +44,16 @@ of records is not a zero-dealer finding.
   production build, Vercel JSON syntax, `/api/health` and `/api/overview`
   returned HTTP 200, and the API's read-only database probe returned the
   then-current 586 records and rejected writes. Run 3 now contains 1,137
-  records and the full 80-pair coverage snapshot; the current 20-test Python
+  records and the full 80-pair coverage snapshot; the current 21-test Python
   suite passes against the completed database.
 - `.python-version` pins 3.14, supported by current Vercel documentation. The
   available local interpreter was 3.15.2, so the pinned runtime was not tested
   locally. The Vercel CLI is unavailable; bundle inclusion and platform
   routing still need preview verification.
 - `README.md` documents the Services configuration and smoke-test checklist.
-  No Vercel deployment has been performed.
+  The user reports an existing Vercel deployment since Run 1. The latest Run 3
+  database and focused frontend changes are pushed, but production deployment
+  status has not been checked.
 
 ## Research completed in this continuation
 
@@ -167,11 +169,11 @@ in a fresh Run 4 so the API can select a complete latest-run snapshot.
 
 ## Client-facing frontend direction
 
-The user clarified that future frontend updates should centre on dealer and
-distributor information for Bosch versus competitors by country. Keep service
-centres and company-owned locations out of dealer counts, and explain partial,
-unverified or inaccessible coverage in plain language. Do not start frontend
-redesign work during the current extraction priority.
+The frontend has been refocused per the user's direction: choose a country
+first, then select businesses to compare verified dealer/distributor listings.
+Keep service centres and company-owned locations out of counts and results.
+Keep the incomplete-coverage caveat concise and client-friendly. Do not restore
+the removed dashboard detail to the primary view without user direction.
 
 Continue from this saved state:
 
@@ -205,7 +207,7 @@ python scripts\extract_dealers.py --resume-run 2 --refresh-exports
 ## Environment and validation
 
 Install dependencies with the commands in `README.md` if they are not
-present. The current local checks passed as listed above. Next, after
-authorization to make the changes available to Vercel, create a preview and
-verify that the deployment bundle contains the SQLite file and that both
-service rewrites work. No remote deployment has been run.
+present. The current local checks passed as listed above. Check the existing
+Vercel project's Deployments for the latest pushed commit; if it did not deploy
+automatically, redeploy from `main`. Verify `/api/overview` reports Run 3 and
+1,137 records and that country-first dealer comparison loads.

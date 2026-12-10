@@ -24,13 +24,12 @@ Australia's 131 records are a Sydney-area sample, while Makita South Korea's
 `reports/nigeria_discrepancy_report.md` for the Nigerian scrape discrepancy,
 verified sources and limitations.
 
-The application reads completed runs without writing to the database and
-supports run selection so future extraction runs can be added without
-overwriting Run 1. Its dashboard and comparisons identify source limitations;
-the interface does not claim complete national dealer inventories. Future
-client-facing updates should prioritize dealer/distributor comparisons by
-country, keep service centres and company-owned locations separate, and
-explain partial or unknown coverage in plain language.
+The primary client view is a country-first dealer comparison: select a
+location, choose businesses, compare verified dealer/distributor counts, and
+review the corresponding names, addresses, listing types and source links.
+Service centres and company-owned locations are excluded. Partial and
+unverified coverage is explained in plain language; missing listings are not
+presented as proof that no dealers exist.
 
 ## Project documentation
 
