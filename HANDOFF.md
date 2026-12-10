@@ -31,10 +31,26 @@ zero-dealer finding.
   build, and HTTP smoke tests for `/`, `/stories`, and `/api/overview`.
 - GitHub `origin` is `https://github.com/Bede-Ozy/Mr-Babayemi-web-scrape-project.git`;
   `main` was pushed and tracks `origin/main`.
-- Vercel deployment configuration is prepared but not deployed: root
-  `main.py` exports the FastAPI app, `.python-version` selects Python 3.14,
-  and `vercel.json` includes the SQLite file. The root README contains the
-  Vercel project settings and deployment smoke-test checklist.
+- Vercel Services configuration is prepared locally but has not been deployed
+  or pushed. `vercel.json` defines `frontend` (root `frontend/`) and `backend`
+  (root `.`), routing `/api/*` to FastAPI and other paths to the Vite SPA.
+  The backend entrypoint is `main:app`; `.python-version` selects Python 3.14
+  and the SQLite file is included in its function bundle. No service binding
+  or production environment variable is needed for the same-origin API.
+- The backend reads the bundled SQLite snapshot in read-only mode. Vercel
+  function storage is not persistent; future dataset updates must be included
+  in a redeployment unless a persistent database is separately approved.
+- Local readiness checks passed: 14 Python tests, frontend typecheck and
+  production build, Vercel JSON syntax, `/api/health` and `/api/overview`
+  returned HTTP 200, and a direct SQLite probe confirmed the configured file
+  resolves, returns 586 clean records, and rejects writes.
+- `.python-version` pins 3.14, supported by current Vercel documentation. The
+  available local interpreter was 3.15.2, so the pinned runtime was not tested
+  locally. The Vercel CLI is unavailable; bundle inclusion and platform
+  routing still need preview verification. The local changes remain
+  uncommitted and are not present in the current GitHub commit.
+- `README.md` documents the Services configuration and smoke-test checklist.
+  No Vercel deployment or GitHub push has been performed.
 
 ## Research completed in this continuation
 
@@ -94,7 +110,9 @@ zero-dealer finding.
 - `reports/extraction_strategy.md` — extraction methods and operating rules.
 - `reports/reconnaissance_limitations.md` — access and evidence gaps.
 - `config/target_countries.json` — canonical country scope.
-- `README.md`, `CHANGELOG.md` — project overview and milestone history.
+- `README.md`, `CHANGELOG.md` — project overview, Vercel Services setup and
+  milestone history.
+- `vercel.json` — two-service routing and backend SQLite bundle inclusion.
 - `scripts/extract_dealers.py`, `requirements.txt` — repeatable source adapters,
   validation and export pipeline.
 - `database/dealer_intelligence.sqlite` — normalized records, raw observations,
@@ -146,9 +164,8 @@ python scripts\extract_dealers.py --resume-run 1 --refresh-exports
 
 ## Environment and validation
 
-Dependencies are limited to BeautifulSoup for HTML parsing and openpyxl for
-the requested workbook. Run `python -m pip install -r requirements.txt` if
-they are not present. The five focused tests cover matrix scope, stable
-identifiers, map-coordinate parsing, Macau exclusion and the separation of an
-owned distributor from dealer counts. There is no application build or
-frontend yet.
+Install dependencies with the commands in `README.md` if they are not
+present. The current local checks passed as listed above. Next, after
+authorization to make the changes available to Vercel, create a preview and
+verify that the deployment bundle contains the SQLite file and that both
+service rewrites work. No remote deployment has been run.

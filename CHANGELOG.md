@@ -70,3 +70,17 @@
 - Pushed the application to the new GitHub `origin` on `main`; added a Vercel
   FastAPI entrypoint, Python 3.14 runtime pin, explicit SQLite bundle inclusion,
   and deployment instructions. Vercel deployment itself remains pending.
+
+## 2026-12-10
+
+- Replaced the single-service Vercel setup with a two-service configuration:
+  Vite frontend at `frontend/` and FastAPI backend at repository root.
+- Routed `/api/*` to FastAPI and other public paths to the frontend, with an
+  SPA fallback for client-side routes. Preserved relative same-origin API
+  requests and moved SQLite bundle inclusion into the backend service config.
+- Updated deployment, project status and handoff documentation. This
+  configuration has not been pushed to GitHub or deployed to Vercel.
+- Readiness review passed locally: 14 Python tests, frontend typecheck and
+  production build, FastAPI route smoke checks, SQLite path/read-only checks,
+  and Vercel JSON syntax. Preview verification remains pending; the local
+  interpreter was Python 3.15.2 rather than the pinned 3.14.

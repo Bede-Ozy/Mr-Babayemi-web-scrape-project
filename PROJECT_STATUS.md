@@ -34,10 +34,25 @@ unverified company-country pairs as unknown and does not infer zero dealers.
 - Current Run 1 remains 586 clean records (580 dealer listings and six company
   locations), 80 coverage rows, 173 valid coordinate pairs, with incomplete
   source coverage. No new extraction was performed.
-- Added Vercel deployment entrypoint/configuration: root `main.py`, Python
-  3.14 pin, and explicit SQLite bundle inclusion. The app has not yet been
-  deployed to Vercel; follow the repository-root build instructions in
-  `README.md`.
+- Prepared a Vercel Services configuration with public `frontend` and
+  `backend` services. The frontend is rooted at `frontend/`; the FastAPI
+  service is rooted at `.` because the entrypoint, requirements and SQLite
+  database are at the repository root. `/api/*` routes to FastAPI and all
+  other paths route to the Vite SPA, including its client-side route fallback.
+- The frontend uses same-origin `/api/...` requests; no production API URL,
+  environment variable or service binding is required. The existing SQLite
+  snapshot is included in the backend bundle and remains read-only. Vercel
+  deployment and GitHub push have not been performed.
+- Deployment-readiness checks passed locally: 14 Python tests, frontend
+  typecheck and production build, JSON parsing, and FastAPI `/api/health` and
+  `/api/overview` smoke requests (HTTP 200). The configured database path
+  exists, returned 586 clean records through a read-only connection, and
+  rejected a write attempt.
+- The project pins Python 3.14, which Vercel currently documents as supported;
+  the available local interpreter was Python 3.15.2, so the exact pinned
+  interpreter was not tested locally. Vercel's CLI is not installed, and only
+  a Vercel preview can verify the deployed function bundle and platform
+  routing. The reviewed changes remain local and uncommitted.
 
 ## Extraction run 1
 
@@ -147,12 +162,14 @@ unverified company-country pairs as unknown and does not infer zero dealers.
 
 ## Next recommended work
 
-1. Import the GitHub repository into Vercel at the repository root, set the
-   frontend build command documented in `README.md`, deploy, and smoke-test the
-   production URL.
-2. Before public deployment, configure an explicit trusted host/origin policy,
-   HTTPS, a managed database path, and deployment-specific resource limits.
-   The requested application has no authentication; the URL grants access.
+1. After approval to make the local changes available to Vercel, create a
+   preview from the repository root using the two services in `vercel.json`.
+   Confirm the SPA deep links, API routes, and CSV/XLSX/SQLite downloads work
+   before production deployment. The current GitHub commit does not contain
+   the uncommitted Services configuration.
+2. Before public deployment, review the login-free exposure and configure
+   appropriate host/origin policy, HTTPS and deployment resource limits. The
+   bundled SQLite is a read-only snapshot, not persistent write storage.
 3. When later extraction runs are authorized, preserve Run 1, append a new
    completed run, and verify that the run selector, totals, coverage and
    filtered exports use the selected run.
