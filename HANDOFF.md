@@ -24,11 +24,13 @@ of records is not a zero-dealer finding.
   SQLite download preserves the entire database, including raw observations
   and extraction history.
 - `frontend/`: React/Vite client. The primary `/` view filters by country and
-  business, compares verified dealer/distributor counts, and lists dealer
-  names, addresses, listing types and source links. Its CSV download exports
-  the selected country/businesses and excludes service and company locations.
-  The `/data` Data Centre page includes a dedicated Download Data section for
-  filtered and complete CSV/XLSX exports plus the SQLite snapshot.
+  business, compares verified dealer/distributor counts, lists dealer names,
+  addresses, listing types and source links, and exposes complete CSV/XLSX
+  downloads plus a header link to `/data` (Data Centre). Its country-level
+  CSV download exports the selected country/businesses and excludes service and
+  company locations. The `/data` Data Centre page includes a dedicated Download
+  Data section for filtered and complete CSV/XLSX exports plus the SQLite
+  snapshot.
 - D3.js is used for evidence charts, the bundled world map, and the 80-pair
   coverage matrix. No external tile service or geocoding is used.
 - Run 1 database and raw records were not modified by the application; API

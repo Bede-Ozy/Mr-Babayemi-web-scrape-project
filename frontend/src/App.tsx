@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import {
   Link,
+  NavLink,
   Route,
   Routes,
   useLocation,
@@ -136,6 +137,10 @@ function SiteHeader({
           <small>Compare verified dealer listings by country</small>
         </span>
       </Link>
+      <nav className="primary-nav" aria-label="Primary">
+        <NavLink to="/" end>Dealer comparison</NavLink>
+        <NavLink to="/data">Data Centre</NavLink>
+      </nav>
       <span className="active-run">Latest verified data · Run {runId}</span>
     </div>
   );
@@ -250,7 +255,19 @@ function DealerComparisonPage({ runId }: { runId: number }) {
         eyebrow="Competitive dealer comparison"
         title="Compare dealer networks by country"
         description="Choose a country, then select the businesses to compare their verified dealer and distributor listings."
-        aside={<span className="date-stamp">Latest completed data · Run {runId}</span>}
+        aside={
+          <div className="download-group">
+            <a className="button button-primary" href={downloadUrl("csv", runId)} download>
+              Download CSV
+            </a>
+            <a className="button button-primary" href={downloadUrl("xlsx", runId)} download>
+              Download Excel (.xlsx)
+            </a>
+            <Link className="button button-secondary" to="/data">
+              Data Centre
+            </Link>
+          </div>
+        }
       />
 
       <section className="panel comparison-filters" aria-label="Comparison filters">

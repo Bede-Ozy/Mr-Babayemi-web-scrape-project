@@ -22,9 +22,10 @@ unverified company-country pairs remain unknown, not zero-dealer findings.
   values blank.
 - The primary React view is a country-first dealer comparison: select a
   country, select businesses, compare verified dealer/distributor counts, and
-  review names, addresses, listing types, and source links. Its CSV export
-  downloads cleaned dealer/distributor records for the selected filters.
-  Supporting pages are no longer linked from the client-facing navigation.
+  review names, addresses, listing types, and source links. Its header provides
+  direct navigation to `/data` (Data Centre), and the landing view exposes
+  complete CSV/XLSX downloads plus the filtered dealer CSV export once a
+  country is selected.
 - Company locations use a separate count and map symbol from dealer records.
   Missing dealer evidence is labelled unknown/not extracted, never a zero
   network claim. Coordinates are plotted only when present and within valid
