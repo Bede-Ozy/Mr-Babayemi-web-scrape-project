@@ -6,19 +6,17 @@ Tool in the 20 countries listed in `config/target_countries.json`.
 
 ## Current milestone
 
-Phase 1 reconnaissance remains incomplete, but extraction has begun at the
-user's direction. The first run produced 586 clean records from five
-company-country dealer listings plus six separately classified Makita
-company/distribution locations. Bosch Australia's 131 records are a
-Sydney-area sample; Makita South Korea's 320 listings match the public
-directory's declared total. Most company-country pairs remain unextracted or
-limited, so the data is not a complete country-wide inventory and no
-unverified pair is treated as having zero dealers.
+The client-facing application is being built over the preserved SQLite
+database. Run 1 contains 586 clean records: 580 dealer listings and six
+separately classified Makita company/distribution locations. The source
+coverage is partial; no unverified company-country pair is treated as having
+zero dealers. Bosch Australia's 131 records are a Sydney-area sample, while
+Makita South Korea's 320 entries match that public directory's declared total.
 
-The database, raw observations, CSV/XLSX exports, 80-row extraction coverage,
-quality report and execution log are documented in `HANDOFF.md` and
-`reports/extraction_report.md`. No API backend, dashboard or frontend has
-been built.
+The application reads completed runs without writing to the database and
+supports run selection so future extraction runs can be added without
+overwriting Run 1. Its dashboard and comparisons identify source limitations;
+the interface does not claim complete national dealer inventories.
 
 ## Project documentation
 
@@ -29,12 +27,50 @@ been built.
 - `reports/` — reconnaissance findings and recommended methods.
 - `exports/` — cleaned CSV files, coverage/limitations and Excel workbook.
 - `database/dealer_intelligence.sqlite` — raw observations and clean records.
+- `backend/` — read-only FastAPI endpoints and filtered downloads.
+- `frontend/` — React, D3.js and Scrollama client application.
 
 ## Repository setup
 
-The extraction script uses Python's standard library plus BeautifulSoup and
-openpyxl. Install them with `python -m pip install -r requirements.txt`.
-Run the focused checks with `python -m unittest discover -s tests -v`.
+Install the Python dependencies:
+
+```powershell
+python -m pip install -r requirements.txt
+```
+
+Install frontend dependencies once:
+
+```powershell
+npm --prefix frontend install
+```
+
+For local development, start the API and frontend in separate terminals:
+
+```powershell
+python -m uvicorn backend.main:app --reload
+npm --prefix frontend run dev
+```
+
+Open `http://127.0.0.1:5173`. Vite proxies `/api` requests to FastAPI on port
+8000. For a single-server production-style run, build the client and start
+FastAPI; it serves `frontend/dist` when that directory exists:
+
+```powershell
+npm --prefix frontend run build
+python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+```
+
+Run backend and extraction tests, then frontend checks:
+
+```powershell
+python -m unittest discover -s tests -v
+npm --prefix frontend run typecheck
+npm --prefix frontend run build
+```
+
+The API is read-only against `database/dealer_intelligence.sqlite`. The
+SQLite download contains the full database, including raw observations and
+run history. CSV and Excel downloads honor the selected run and active filters.
 
 ## Important limitation
 

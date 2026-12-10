@@ -49,3 +49,21 @@
 - The run contains 586 clean records (580 site-listed dealers and six
   separately classified Makita company/distribution locations); overall
   coverage remains partial.
+
+### Application milestone (2026-12-09)
+
+- Began the user-authorized client application using the existing Run 1
+  database; no extraction run, raw observation, or clean record was changed.
+- Added read-only FastAPI routes for completed-run selection, overview,
+  company/country and location metrics, 80-pair coverage, record search and
+  filters, quality, field dictionary, CSV/XLSX downloads, and full SQLite
+  download.
+- Added React routes for Overview, separate Scrollama competitive stories,
+  Data Centre, and Methodology. D3 renders company/country charts, a bundled
+  coordinate map, and the research coverage matrix.
+- Distinguished dealer records from company-network locations in counts,
+  exports, tables, and map symbols; absent evidence is labelled unknown or
+  not extracted rather than zero dealers.
+- Added API/export tests and updated project setup, authorization, status, and
+  continuation documentation. Validation: 14 Python tests, TypeScript
+  typecheck, production build, and production-mode HTTP smoke checks pass.

@@ -35,8 +35,12 @@ Read `PROJECT_BRIEF.md` and `PROJECT_STATUS.md` before continuing.
 
 The final login-free website will provide an overview dashboard, a D3/Scrollama
 competitive storytelling experience, a searchable/downloadable data centre,
-and methodology/quality documentation. Do not build the frontend until the
-user directs that phase.
+and methodology/quality documentation. The user has authorized application
+development with the current 586 clean Run 1 records while reconnaissance and
+extraction coverage remain incomplete. Do not delay the application until all
+80 company-country pairs are extracted. Keep missing or inaccessible markets
+explicitly unknown, preserve all raw observations and completed runs, and
+design the API to select later completed runs without overwriting Run 1.
 
 ## Working conventions
 
@@ -54,4 +58,5 @@ user directs that phase.
 2. Follow the current user-authorized phase in `PROJECT_STATUS.md`; do not
    restart research already completed.
 3. Keep all source limitations, raw observations and status documents current.
-4. Do not advance to API/frontend work without user direction.
+4. Build and validate the currently authorized application phase; do not
+   restart Phase 1 research or mutate the extraction database from the API.

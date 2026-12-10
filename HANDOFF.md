@@ -2,12 +2,33 @@
 
 ## Exact milestone status
 
-Phase 1 remains **incomplete**, but the user explicitly authorized extraction
-from the existing findings. Extraction run 1 is **completed with gaps**:
-586 clean records (580 site-listed dealers and six Makita company locations)
-across five dealer-source country pairs, plus one company-locations-only pair.
-The 80-row matrix and coverage export do not treat unextracted pairs as zero
-dealers. No API backend or frontend has been built.
+The user authorized application development using the existing dataset before
+all extraction pairs are covered. The application is implemented and validated.
+Phase 1 reconnaissance and Phase 2 extraction coverage remain incomplete.
+Extraction Run 1 remains completed with gaps: 586 clean records (580 dealer
+listings and six Makita company/distribution locations). There is one
+company-locations-only country pair, five country pairs with dealer records,
+and 74 pairs without extracted dealer records. Absence of records is not a
+zero-dealer finding.
+
+## Application
+
+- `backend/main.py`: read-only FastAPI API. It selects among completed runs,
+  defaulting to the latest, and serves database-backed overview, 80-pair
+  coverage, filtered/paginated records, coordinate-bearing locations, quality
+  metrics, and a data dictionary.
+- CSV and XLSX endpoints accept the same company/country/business-type/search
+  filters as the records API. SQLite download preserves the entire database,
+  including raw observations and extraction history.
+- `frontend/`: React/Vite client. Routes are `/` (Overview), `/stories`
+  (three Scrollama comparisons), `/data` (search, filters, record details,
+  coverage, quality, data dictionary and downloads), and `/methodology`.
+- D3.js is used for evidence charts, the bundled world map, and the 80-pair
+  coverage matrix. No external tile service or geocoding is used.
+- Run 1 database and raw records were not modified by the application; API
+  connections use SQLite read-only mode.
+- Validation completed: 14 Python tests, TypeScript typecheck, Vite production
+  build, and HTTP smoke tests for `/`, `/stories`, and `/api/overview`.
 
 ## Research completed in this continuation
 
@@ -90,14 +111,18 @@ pagination.
 
 Continue from this saved state:
 
-1. Process additional already identified or ordinarily accessible official
-   listings without restarting reconnaissance or retrying known blocked pages.
-2. Keep unsupported, inaccessible and untested sources distinguished; never
-   infer zero dealers.
-3. After source additions, rerun `python scripts\extract_dealers.py`, then
-   `python -m unittest discover -s tests -v` and `PRAGMA integrity_check`.
-4. Do not begin API, dashboard or frontend work until the extraction phase is
-   ready and the user directs that next phase.
+1. Install Python and frontend dependencies using the commands in `README.md`.
+2. For development, run `python -m uvicorn backend.main:app --reload` and
+   `npm --prefix frontend run dev` in separate terminals. Vite proxies `/api`
+   to port 8000.
+3. For single-server use, run `npm --prefix frontend run build`, then
+   `python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000`.
+   FastAPI serves `frontend/dist` when the production bundle exists.
+4. Run `python -m unittest discover -s tests -v` and
+   `npm --prefix frontend run typecheck`; rebuild after frontend changes.
+5. When future extraction is authorized, preserve existing runs and check the
+   UI with a multi-run database. The API only exposes completed runs and will
+   select the latest completed run by default.
 
 For a failed source within an existing run, use the supported targeted retry
 form, for example:

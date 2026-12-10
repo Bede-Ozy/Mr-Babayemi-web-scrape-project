@@ -1,11 +1,39 @@
 # Project Status
 
 **Last updated:** 2026-12-09
-**Current phase:** Phase 2 — extraction (in progress; partial)
+**Current phase:** Phase 3 — client-facing application (implemented; validation complete)
 
-The user authorized extraction from the existing reconnaissance findings.
-Phase 1 remains incomplete and its unresolved evidence gaps are not treated as
-zero-dealer findings.
+The user explicitly authorized application development before extraction
+coverage is complete. Phase 1 remains incomplete; the application presents
+unverified company-country pairs as unknown and does not infer zero dealers.
+
+## Application milestone
+
+- Added a FastAPI backend that opens the existing SQLite database in read-only
+  mode. Endpoints select among completed extraction runs and provide overview,
+  records, coverage, coordinate-bearing locations, quality metrics, and a data
+  dictionary.
+- Added filtered and complete CSV/XLSX downloads, plus a direct download of
+  the preserved SQLite database. Spreadsheet exports neutralize formula-like
+  source strings without changing stored records.
+- Added a React client with separate Overview, Competitive Story, Data Centre,
+  and Methodology routes. D3 renders source-backed record comparisons, a
+  bundled basemap, and the 80-pair coverage matrix; Scrollama drives three
+  separate Bosch-vs-competitor stories.
+- Company locations use a separate count and map symbol from dealer records.
+  Missing dealer evidence is labelled unknown/not extracted, never a zero
+  network claim. Coordinates are plotted only when present and within valid
+  latitude/longitude ranges.
+- The API selects the latest completed run by default and exposes completed
+  run history. Database schema and Run 1 contents are unchanged; no app endpoint
+  writes to SQLite.
+- Validation: 14 Python tests pass (including filters, CSV/XLSX/SQLite
+  downloads, database read-only behavior, and original extraction helper
+  tests); frontend TypeScript check and production build pass; production-mode
+  home, story route, and API smoke tests return HTTP 200.
+- Current Run 1 remains 586 clean records (580 dealer listings and six company
+  locations), 80 coverage rows, 173 valid coordinate pairs, with incomplete
+  source coverage. No new extraction was performed.
 
 ## Extraction run 1
 
@@ -115,15 +143,14 @@ zero-dealer findings.
 
 ## Next recommended work
 
-Continue extraction from already identified or ordinarily accessible official
-public sources. Do not restart Phase 1 or retry known broken/blocked pages.
-
-1. Process additional accessible source listings only when the official
-   source and record type are established; update the 80-row coverage and
-   keep all unverified pairs explicit.
-2. Preserve source-specific scope and never describe the current dataset as a
-   complete country-wide dealer inventory.
-3. Re-run the targeted tests, database integrity check and exports after each
-   source addition.
-4. Do not build the API, frontend or dashboards until extraction coverage is
-   mature and the user directs that phase.
+1. Review the running application at `http://127.0.0.1:8000` after a frontend
+   production build, or run the API and Vite development server separately as
+   documented in `README.md`.
+2. Before public deployment, configure an explicit trusted host/origin policy,
+   HTTPS, a managed database path, and deployment-specific resource limits.
+   The requested application has no authentication; the URL grants access.
+3. When later extraction runs are authorized, preserve Run 1, append a new
+   completed run, and verify that the run selector, totals, coverage and
+   filtered exports use the selected run.
+4. Keep source scope and market-level uncertainty visible; do not present the
+   current partial data as a complete national or competitive inventory.

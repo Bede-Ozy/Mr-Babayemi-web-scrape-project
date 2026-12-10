@@ -57,18 +57,18 @@ availability and extraction dates. Compare counts only where an authoritative
 expected count exists. Otherwise report completeness as unverified. Keep raw
 and cleaned data separate and do not overwrite source observations.
 
-## Phases and stop condition
+## Phases and current authorization
 
-1. Reconnaissance (current phase).
-2. Extraction engine.
-3. Cleaning, validation and SQLite.
-4. FastAPI and data centre.
-5. Overview dashboard.
-6. Scrollytelling.
-7. Testing and deployment.
+1. Reconnaissance: incomplete; retain its recorded gaps and do not restart it.
+2. Extraction and SQLite: Run 1 is complete with partial source coverage.
+3. Client-facing application: authorized using the existing Run 1 records and
+   coverage; do not wait for all 80 company-country pairs to yield records.
+4. Testing, deployment preparation, and later extraction-run integration.
 
-Do not begin bulk extraction, database implementation, dashboards or frontend
-implementation until Phase 1 findings and required reports are complete.
+The application must preserve the existing database and raw observations,
+read records by completed extraction run, and present unknown or inaccessible
+markets as unknown rather than as zero dealers. Future extraction runs must be
+selectable without overwriting Run 1.
 
 ## Phase 1 deliverables
 
