@@ -8,6 +8,7 @@ import {
 } from "react-router-dom";
 import scrollama from "scrollama";
 import {
+  dealerCsvDownloadUrl,
   databaseDownloadUrl,
   downloadUrl,
   getCoverage,
@@ -311,11 +312,21 @@ function DealerComparisonPage({ runId }: { runId: number }) {
                 <p className="eyebrow">{country}</p>
                 <h2>Dealer and distributor listings</h2>
               </div>
-              {dealerRecords.data && (
-                <span className="unit-label">
-                  {dealerRecords.data.length.toLocaleString()} listings shown
-                </span>
-              )}
+              <div className="dealer-list-actions">
+                {dealerRecords.data && (
+                  <span className="unit-label">
+                    {dealerRecords.data.length.toLocaleString()} listings shown
+                  </span>
+                )}
+                {selectedCompanies.length > 0 && (
+                  <a
+                    className="button button-secondary"
+                    href={dealerCsvDownloadUrl(runId, country, selectedCompanies)}
+                  >
+                    Download CSV
+                  </a>
+                )}
+              </div>
             </div>
             <p className="comparison-caveat">
               Counts reflect verified source listings, not guaranteed complete national networks.

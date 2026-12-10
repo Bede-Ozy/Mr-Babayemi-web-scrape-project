@@ -89,6 +89,19 @@ export function downloadUrl(
   return `${API_BASE}/api/download/${format}?${toQuery(runId, filters)}`;
 }
 
+export function dealerCsvDownloadUrl(
+  runId: number,
+  country: string,
+  companies: string[],
+) {
+  const params = new URLSearchParams({
+    run_id: String(runId),
+    country,
+  });
+  companies.forEach((company) => params.append("companies", company));
+  return `${API_BASE}/api/download/dealer-csv?${params.toString()}`;
+}
+
 export function databaseDownloadUrl() {
   return `${API_BASE}/api/download/sqlite`;
 }

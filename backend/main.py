@@ -536,6 +536,47 @@ def download_csv(
     )
 
 
+@app.get("/api/download/dealer-csv")
+def download_dealer_csv(
+    run_id: int | None = None,
+    country: str | None = None,
+    companies: list[str] | None = Query(default=None),
+) -> Response:
+    with database_connection() as connection:
+        selected_run = choose_run(connection, run_id)
+        clauses = [
+            "run_id = ?",
+            f"business_type IN ({','.join('?' for _ in DEALER_TYPES)})",
+        ]
+        values: list[Any] = [selected_run, *DEALER_TYPES]
+        if country:
+            clauses.append("country = ?")
+            values.append(country)
+        if companies:
+            clauses.append(
+                f"company_source IN ({','.join('?' for _ in companies)})"
+            )
+            values.extend(companies)
+        rows = connection.execute(
+            f"""SELECT {", ".join(RECORD_COLUMNS)} FROM clean_records
+                WHERE {" AND ".join(clauses)}
+                ORDER BY company_source, country, dealer_name, address""",
+            values,
+        ).fetchall()
+    stream = io.StringIO(newline="")
+    writer = csv.DictWriter(stream, fieldnames=RECORD_COLUMNS, extrasaction="ignore")
+    writer.writeheader()
+    for row in row_dicts(rows):
+        writer.writerow({key: spreadsheet_safe(row.get(key)) for key in RECORD_COLUMNS})
+    return Response(
+        stream.getvalue(),
+        media_type="text/csv; charset=utf-8",
+        headers={
+            "Content-Disposition": f'attachment; filename="dealer-listings-run-{selected_run}.csv"'
+        },
+    )
+
+
 @app.get("/api/download/xlsx")
 def download_xlsx(
     run_id: int | None = None,

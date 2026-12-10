@@ -22,13 +22,13 @@ of records is not a zero-dealer finding.
   including raw observations and extraction history.
 - `frontend/`: React/Vite client. The primary `/` view filters by country and
   business, compares verified dealer/distributor counts, and lists dealer
-  names, addresses, listing types and source links. Service and company
-  locations are excluded from dealer results.
+  names, addresses, listing types and source links. Its CSV download exports
+  the selected country/businesses and excludes service and company locations.
 - D3.js is used for evidence charts, the bundled world map, and the 80-pair
   coverage matrix. No external tile service or geocoding is used.
 - Run 1 database and raw records were not modified by the application; API
   connections use SQLite read-only mode.
-- Validation completed: 21 Python tests, TypeScript typecheck, Vite production
+- Validation completed: 22 Python tests, TypeScript typecheck, Vite production
   build, and HTTP smoke tests for `/`, `/stories`, and `/api/overview`.
 - GitHub `origin` is `https://github.com/Bede-Ozy/Mr-Babayemi-web-scrape-project.git`;
   `main` was pushed and tracks `origin/main`.
@@ -150,7 +150,7 @@ All 370 Run 3 source requests succeeded. Quality checks found zero errors,
 zero duplicate clean records and three warnings: two Makita Philippines
 records with missing addresses and one warning about Bosch results reported
 beyond its search radius. SQLite `integrity_check` returned `ok`, and
-`foreign_key_check` found no violations. All 21 Python tests pass.
+`foreign_key_check` found no violations. All 22 Python tests pass.
 
 All 80 pairs have explicit statuses: six source listings, three partial
 locator samples, one company-locations-only pair, 48 not extracted, and 22

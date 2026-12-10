@@ -17,8 +17,9 @@ unverified company-country pairs remain unknown, not zero-dealer findings.
   source strings without changing stored records.
 - The primary React view is a country-first dealer comparison: select a
   country, select businesses, compare verified dealer/distributor counts, and
-  review names, addresses, listing types, and source links. Supporting pages
-  are no longer linked from the client-facing navigation.
+  review names, addresses, listing types, and source links. Its CSV export
+  downloads cleaned dealer/distributor records for the selected filters.
+  Supporting pages are no longer linked from the client-facing navigation.
 - Company locations use a separate count and map symbol from dealer records.
   Missing dealer evidence is labelled unknown/not extracted, never a zero
   network claim. Coordinates are plotted only when present and within valid
@@ -30,7 +31,7 @@ unverified company-country pairs remain unknown, not zero-dealer findings.
   choose businesses to compare, and see dealer/distributor counts and matching
   names, addresses, listing types and source links. Service centres and
   company-owned locations are excluded; incomplete coverage is stated plainly.
-- Validation: all 21 Python tests pass; the focused frontend passes its
+- Validation: all 22 Python tests pass; the focused frontend passes its
   TypeScript check and production build. Earlier production-mode home, story
   route, and API smoke tests returned HTTP 200.
 - Run 1 remains preserved at 586 clean records. Run 3 is now the latest
@@ -164,7 +165,7 @@ unverified company-country pairs remain unknown, not zero-dealer findings.
   Bosch locator result-distance limitation). Nigeria's 189 Bosch records all
   have source IDs, addresses and Bosch-provided coordinates; 188 lack phone
   numbers and 117 lack email. Hilti's profile omits phone, email and GPS.
-- Validation completed: all 21 Python tests pass; SQLite `integrity_check`
+- Validation completed: all 22 Python tests pass; SQLite `integrity_check`
   returned `ok`, and `foreign_key_check` found no violations. Run 1 remains
   at 586 records and Run 2 at 947.
 - Outputs refreshed from Run 3: database, CSV/XLSX exports, coverage,

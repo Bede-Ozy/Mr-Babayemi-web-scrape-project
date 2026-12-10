@@ -27,9 +27,10 @@ verified sources and limitations.
 The primary client view is a country-first dealer comparison: select a
 location, choose businesses, compare verified dealer/distributor counts, and
 review the corresponding names, addresses, listing types and source links.
-Service centres and company-owned locations are excluded. Partial and
-unverified coverage is explained in plain language; missing listings are not
-presented as proof that no dealers exist.
+Download the cleaned dealer/distributor records as CSV using the selected
+country and businesses. Service centres and company-owned locations are
+excluded. Partial and unverified coverage is explained in plain language;
+missing listings are not presented as proof that no dealers exist.
 
 ## Project documentation
 
@@ -122,7 +123,9 @@ npm --prefix frontend run build
 
 The API is read-only against `database/dealer_intelligence.sqlite`. The
 SQLite download contains the full database, including raw observations and
-run history. CSV and Excel downloads honor the selected run and active filters.
+run history. CSV and Excel downloads honor the selected run and active filters. The
+comparison view also provides a dealer-only CSV for its selected country and
+businesses.
 
 ## Important limitation
 

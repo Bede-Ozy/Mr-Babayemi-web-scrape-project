@@ -147,6 +147,35 @@ class DealerApiTests(unittest.IsolatedAsyncioTestCase):
         )
         snapshot.close()
 
+    async def test_dealer_csv_download_honours_selected_businesses_and_excludes_other_locations(self) -> None:
+        response = await self.client.get(
+            "/api/download/dealer-csv",
+            params=[
+                ("run_id", "3"),
+                ("country", "Nigeria"),
+                ("companies", "Bosch Professional"),
+                ("companies", "Hilti"),
+            ],
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("text/csv", response.headers["content-type"])
+        records = list(csv.DictReader(io.StringIO(response.text)))
+        self.assertEqual(len(records), 190)
+        self.assertEqual({row["company_source"] for row in records}, {"Bosch Professional", "Hilti"})
+        self.assertTrue(all(row["country"] == "Nigeria" for row in records))
+        self.assertTrue(
+            all(
+                row["business_type"]
+                in {
+                    "site_listed_dealer",
+                    "independent_dealer",
+                    "distributor",
+                    "authorized_sales_partner",
+                }
+                for row in records
+            )
+        )
+
     async def test_production_frontend_routes_are_served(self) -> None:
         homepage = await self.client.get("/")
         self.assertEqual(homepage.status_code, 200)
