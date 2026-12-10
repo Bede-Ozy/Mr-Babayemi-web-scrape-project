@@ -13,8 +13,13 @@ unverified company-country pairs remain unknown, not zero-dealer findings.
   records, coverage, coordinate-bearing locations, quality metrics, and a data
   dictionary.
 - Added filtered and complete CSV/XLSX downloads, plus a direct download of
-  the preserved SQLite database. Spreadsheet exports neutralize formula-like
-  source strings without changing stored records.
+  the preserved SQLite database. The `/data` Data Centre page now includes a
+  dedicated Download Data section offering both filtered (respecting active
+  search/filter selections) and complete cleaned dataset exports in CSV and
+  XLSX with dated filenames (`dealer_intelligence_filtered_YYYY-MM-DD.*` and
+  `dealer_intelligence_export_YYYY-MM-DD.*`). Spreadsheet exports neutralize
+  formula-like source strings without changing stored records and leave missing
+  values blank.
 - The primary React view is a country-first dealer comparison: select a
   country, select businesses, compare verified dealer/distributor counts, and
   review names, addresses, listing types, and source links. Its CSV export

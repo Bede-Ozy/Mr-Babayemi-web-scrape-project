@@ -737,7 +737,18 @@ function DataPage({ runId }: { runId: number }) {
   if (records.error) return <ErrorMessage message={records.error} />;
   if (!records.data) return null;
   const result = records.data;
-  const query = { ...activeFilters };
+  const downloadFilters: RecordFilters = {
+    company: filters.company,
+    country: filters.country,
+    business_type: filters.business_type,
+    search: filters.search?.trim() || undefined,
+  };
+  const hasActiveFilters = Boolean(
+    downloadFilters.company ||
+      downloadFilters.country ||
+      downloadFilters.business_type ||
+      downloadFilters.search,
+  );
   const from = result.total ? (result.page - 1) * result.page_size + 1 : 0;
   const to = Math.min(result.page * result.page_size, result.total);
 
@@ -746,14 +757,8 @@ function DataPage({ runId }: { runId: number }) {
       <PageIntro
         eyebrow={`Data centre · Run ${runId}`}
         title="Explore the underlying records"
-        description="Search and filter the cleaned records while retaining source links, record type, and extraction metadata. Downloads use the same filters currently applied."
-        aside={
-          <div className="download-group">
-            <a className="button button-secondary" href={databaseDownloadUrl()}>Download SQLite</a>
-            <a className="button button-primary" href={downloadUrl("csv", runId, query)}>Download CSV</a>
-            <a className="button button-primary" href={downloadUrl("xlsx", runId, query)}>Download Excel</a>
-          </div>
-        }
+        description="Search and filter the cleaned records while retaining source links, record type, and extraction metadata. Missing source fields remain blank."
+        aside={<span className="date-stamp">Latest completed data · Run {runId}</span>}
       />
       <section className="panel filters-panel">
         <div className="filter-grid">
@@ -797,6 +802,51 @@ function DataPage({ runId }: { runId: number }) {
         </div>
         {showQuality && <QualityPanel resource={quality} />}
         {showDictionary && <DictionaryPanel resource={dictionary} />}
+      </section>
+
+      <section className="panel download-section" aria-label="Download Data">
+        <div className="panel-heading">
+          <div>
+            <p className="eyebrow">Export dataset</p>
+            <h2>Download Data</h2>
+          </div>
+          <span className="unit-label">Includes contact, coordinate, source URL, and tracking fields</span>
+        </div>
+        <div className="download-options">
+          <div className="download-card">
+            <h3>Filtered selection</h3>
+            <p>
+              {hasActiveFilters
+                ? `Exports the ${result.total.toLocaleString()} matching records for your active search and filter selections.`
+                : `No filters active — exports all ${result.total.toLocaleString()} cleaned records in Run ${runId}.`}
+            </p>
+            <div className="download-group">
+              <a className="button button-primary" href={downloadUrl("csv", runId, downloadFilters)} download>
+                Download filtered CSV
+              </a>
+              <a className="button button-primary" href={downloadUrl("xlsx", runId, downloadFilters)} download>
+                Download filtered Excel (.xlsx)
+              </a>
+            </div>
+          </div>
+          <div className="download-card">
+            <h3>Complete cleaned dataset</h3>
+            <p>
+              Exports every cleaned record from Run {runId} regardless of active filters, keeping missing source fields blank.
+            </p>
+            <div className="download-group">
+              <a className="button button-secondary" href={downloadUrl("csv", runId)} download>
+                Download complete CSV
+              </a>
+              <a className="button button-secondary" href={downloadUrl("xlsx", runId)} download>
+                Download complete Excel (.xlsx)
+              </a>
+              <a className="button button-secondary" href={databaseDownloadUrl()} download>
+                Download SQLite
+              </a>
+            </div>
+          </div>
+        </div>
       </section>
 
       <section className="panel records-panel">

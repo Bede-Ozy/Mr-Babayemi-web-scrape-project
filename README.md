@@ -123,9 +123,12 @@ npm --prefix frontend run build
 
 The API is read-only against `database/dealer_intelligence.sqlite`. The
 SQLite download contains the full database, including raw observations and
-run history. CSV and Excel downloads honor the selected run and active filters. The
-comparison view also provides a dealer-only CSV for its selected country and
-businesses.
+run history. On `/data` (Data Centre), the Download Data section provides both
+filtered and complete cleaned dataset exports in CSV and Excel (XLSX) formats
+with dated filenames (`dealer_intelligence_filtered_YYYY-MM-DD.{csv,xlsx}` and
+`dealer_intelligence_export_YYYY-MM-DD.{csv,xlsx}`), keeping missing source
+fields blank. The comparison view also provides a dealer-only CSV for its
+selected country and businesses.
 
 ## Important limitation
 

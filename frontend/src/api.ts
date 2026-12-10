@@ -86,7 +86,8 @@ export function downloadUrl(
   runId: number,
   filters: RecordFilters = {},
 ) {
-  return `${API_BASE}/api/download/${format}?${toQuery(runId, filters)}`;
+  const { page: _page, page_size: _pageSize, ...exportFilters } = filters;
+  return `${API_BASE}/api/download/${format}?${toQuery(runId, exportFilters)}`;
 }
 
 export function dealerCsvDownloadUrl(

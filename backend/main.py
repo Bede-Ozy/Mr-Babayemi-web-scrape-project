@@ -5,6 +5,7 @@ import io
 import sqlite3
 from contextlib import contextmanager
 from collections.abc import Iterator
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 from urllib.parse import quote
@@ -513,6 +514,22 @@ def spreadsheet_safe(value: Any) -> Any:
     return value
 
 
+def export_filename(
+    extension: str,
+    company: str | None = None,
+    country: str | None = None,
+    business_type: str | None = None,
+    search: str | None = None,
+) -> str:
+    stamp = datetime.now(timezone.utc).date().isoformat()
+    filtered = any(
+        bool(value and value.strip())
+        for value in (company, country, business_type, search)
+    )
+    prefix = "dealer_intelligence_filtered" if filtered else "dealer_intelligence_export"
+    return f"{prefix}_{stamp}.{extension}"
+
+
 @app.get("/api/download/csv")
 def download_csv(
     run_id: int | None = None,
@@ -521,7 +538,8 @@ def download_csv(
     business_type: str | None = None,
     search: str | None = Query(default=None, max_length=200),
 ) -> Response:
-    selected_run, data = export_params(run_id, company, country, business_type, search)
+    _, data = export_params(run_id, company, country, business_type, search)
+    filename = export_filename("csv", company, country, business_type, search)
     stream = io.StringIO(newline="")
     writer = csv.DictWriter(stream, fieldnames=RECORD_COLUMNS, extrasaction="ignore")
     writer.writeheader()
@@ -531,7 +549,7 @@ def download_csv(
         stream.getvalue(),
         media_type="text/csv; charset=utf-8",
         headers={
-            "Content-Disposition": f'attachment; filename="dealer-records-run-{selected_run}.csv"'
+            "Content-Disposition": f'attachment; filename="{filename}"'
         },
     )
 
@@ -585,7 +603,8 @@ def download_xlsx(
     business_type: str | None = None,
     search: str | None = Query(default=None, max_length=200),
 ) -> Response:
-    selected_run, data = export_params(run_id, company, country, business_type, search)
+    _, data = export_params(run_id, company, country, business_type, search)
+    filename = export_filename("xlsx", company, country, business_type, search)
     workbook = Workbook()
     sheet = workbook.active
     sheet.title = "Records"
@@ -610,7 +629,7 @@ def download_xlsx(
         output.getvalue(),
         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         headers={
-            "Content-Disposition": f'attachment; filename="dealer-records-run-{selected_run}.xlsx"'
+            "Content-Disposition": f'attachment; filename="{filename}"'
         },
     )
 

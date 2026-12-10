@@ -125,17 +125,52 @@ class DealerApiTests(unittest.IsolatedAsyncioTestCase):
         }
         csv_response = await self.client.get("/api/download/csv", params=params)
         self.assertEqual(csv_response.status_code, 200)
+        self.assertRegex(
+            csv_response.headers["content-disposition"],
+            r'attachment; filename="dealer_intelligence_filtered_\d{4}-\d{2}-\d{2}\.csv"',
+        )
         parsed = list(csv.DictReader(io.StringIO(csv_response.text)))
         self.assertEqual(len(parsed), 320)
         self.assertTrue(all(row["country"] == "South Korea" for row in parsed))
         complete_csv = await self.client.get("/api/download/csv", params={"run_id": 1})
+        self.assertRegex(
+            complete_csv.headers["content-disposition"],
+            r'attachment; filename="dealer_intelligence_export_\d{4}-\d{2}-\d{2}\.csv"',
+        )
         self.assertEqual(len(list(csv.DictReader(io.StringIO(complete_csv.text)))), 586)
 
         xlsx_response = await self.client.get("/api/download/xlsx", params=params)
         self.assertEqual(xlsx_response.status_code, 200)
+        self.assertRegex(
+            xlsx_response.headers["content-disposition"],
+            r'attachment; filename="dealer_intelligence_filtered_\d{4}-\d{2}-\d{2}\.xlsx"',
+        )
         workbook = load_workbook(io.BytesIO(xlsx_response.content), read_only=True)
         self.assertEqual(workbook.sheetnames, ["Records", "Data dictionary"])
         self.assertEqual(workbook["Records"].max_row, 321)
+
+        complete_xlsx = await self.client.get("/api/download/xlsx")
+        self.assertEqual(complete_xlsx.status_code, 200)
+        self.assertRegex(
+            complete_xlsx.headers["content-disposition"],
+            r'attachment; filename="dealer_intelligence_export_\d{4}-\d{2}-\d{2}\.xlsx"',
+        )
+        complete_wb = load_workbook(io.BytesIO(complete_xlsx.content), read_only=True)
+        self.assertEqual(complete_wb["Records"].max_row, 1138)
+
+        search_csv = await self.client.get(
+            "/api/download/csv",
+            params={"country": "Nigeria", "search": "Anker"},
+        )
+        self.assertEqual(search_csv.status_code, 200)
+        search_rows = list(csv.DictReader(io.StringIO(search_csv.text)))
+        self.assertEqual(len(search_rows), 1)
+        self.assertEqual(search_rows[0]["company_source"], "Hilti")
+        self.assertEqual(search_rows[0]["email_address"], "")
+        self.assertEqual(search_rows[0]["latitude"], "")
+        self.assertIn("record_id", search_rows[0])
+        self.assertIn("extraction_date", search_rows[0])
+        self.assertIn("source_url", search_rows[0])
 
         database_response = await self.client.get("/api/download/sqlite")
         self.assertEqual(database_response.status_code, 200)
